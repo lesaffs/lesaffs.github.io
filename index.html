@@ -196,7 +196,16 @@ $('lb').addEventListener('click', closeLb);
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLb(); });
 
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-let ENC = null;
+let ENC = null, EXP = null;
+function lockIfExpired(){
+  if(EXP && Date.now() > EXP && $('gate').hidden){
+    try { localStorage.removeItem('affs-code'); } catch(e) {}
+    D = {gammes: []}; A = []; $('main').hidden = true; $('bar').hidden = true; $('gate').hidden = false;
+    $('err').textContent = 'Ce code a expiré. Demandez le code du jour.';
+  }
+}
+setInterval(lockIfExpired, 30000);
+document.addEventListener('visibilitychange', lockIfExpired);
 async function unlock(code){
   const c = code.trim().toUpperCase();
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
@@ -204,6 +213,8 @@ async function unlock(code){
     base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, key, b64(ENC.ct));
   const o = JSON.parse(new TextDecoder().decode(pt));
+  if(o.exp && Date.now() > o.exp){ try { localStorage.removeItem('affs-code'); } catch(e) {} throw new Error('expired'); }
+  EXP = o.exp || null;
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
@@ -229,6 +240,7 @@ async function ownerUnlock(){
 }
 fetch('stock.enc.json', {cache: 'no-store'}).then(r => r.json()).then(async enc => {
   ENC = enc; $('date').textContent = enc.date || '';
+  if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('affs-code') || 'null'); } catch(e) {}
   if(saved && saved.date === enc.date){ try { await unlock(saved.code); return; } catch(e) {} }
