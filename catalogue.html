@@ -156,7 +156,7 @@ function render(){
         const r = l.saveurs.filter(match);
         if(!r.length) return '';
         const n = l.saveurs.reduce((a, s) => a + s.q, 0);
-        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} boîtes</li>` + r.map(row).join('');
+        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} ${esc(l.unite || 'boîtes')}</li>` + r.map(row).join('');
       }).join('');
     } else {
       body = sorted(g.saveurs.filter(match)).map(row).join('');
@@ -165,7 +165,7 @@ function render(){
     shown++; total += Number(g.total) || 0;
     const tags = (g.etiquettes || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
     const ph = g.photo ? `<button class="ph" type="button" data-src="${esc(g.photo)}" aria-label="Agrandir la photo ${esc(g.nom)}"><img loading="lazy" src="${esc(g.photo)}" alt="${esc(g.nom)}"></button>` : '';
-    return `<article class="card" id="${esc(g.id)}">${ph}<div class="hd"><h3>${esc(g.nom)}</h3><div class="meta">${Number(g.total)} ${esc(g.unite || 'boîtes')} ${tags}</div></div><ul class="list">${body}</ul></article>`;
+    return `<article class="card" id="${esc(g.id)}">${ph}<div class="hd"><h3>${esc(g.nom)}</h3><div class="meta">${g.meta ? esc(g.meta) : Number(g.total) + ' ' + esc(g.unite || 'boîtes')} ${tags}</div></div><ul class="list">${body}</ul></article>`;
   }).join('');
   $('grid').innerHTML = html;
   $('empty').hidden = shown > 0;
