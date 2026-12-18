@@ -144,7 +144,7 @@ const sorted = list => [...list.filter(s => s.q > 0), ...list.filter(s => s.q <=
 const isNew = g => (g.etiquettes || []).some(t => NEW.includes(String(t).toUpperCase()));
 function visible(){
   const gs = D.gammes.filter(g => brand === 'Toutes' || g.marque === brand);
-  return [...gs.filter(isNew), ...gs.filter(g => !isNew(g))];
+  return gs;
 }
 
 function render(){
