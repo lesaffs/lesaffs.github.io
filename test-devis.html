@@ -151,7 +151,7 @@ body.hascart footer{padding-bottom:90px}
   <label for="who" style="font-size:14px;font-weight:600">Votre prénom ou pseudo</label>
   <input id="who" autocomplete="nickname" placeholder="Ex. Samy">
   <div class="acts">
-    <a class="wa" id="sendWa" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+    <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
     <button class="sn" type="button" id="sendSn">Copier pour Snapchat</button>
     <button class="cl" type="button" id="sheetX">Continuer mes choix</button>
   </div>
@@ -248,7 +248,6 @@ function updCart(){
 }
 function updSheet(){
   const t = message(); $('recap').textContent = t; $('ref').textContent = REF;
-  $('sendWa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
   const ok = count() >= MIN;
   $('sendWa').style.opacity = $('sendSn').style.opacity = ok ? 1 : .4;
   $('ref').textContent = REF + (ok ? '' : `  ·  minimum ${MIN} boîtes (encore ${MIN - count()})`);
@@ -264,12 +263,19 @@ $('cartGo').addEventListener('click', () => { if(!REF) REF = newRef(); updSheet(
 $('sheetX').addEventListener('click', () => $('sheet').classList.remove('on'));
 $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') $('sheet').classList.remove('on'); });
 $('who').addEventListener('input', updSheet);
-$('sendWa').addEventListener('click', e => { if(count() < MIN){ e.preventDefault(); return; } if(!$('who').value.trim()){ e.preventDefault(); $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; } });
-$('sendSn').addEventListener('click', async () => {
+$('sendWa').addEventListener('click', () => {
   if(count() < MIN) return;
   if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
-  try { await navigator.clipboard.writeText(message()); $('sendSn').textContent = 'Copié ✓ collez-le dans votre conversation Snapchat avec nous'; } catch(e) { $('sendSn').textContent = 'Copie impossible : faites une capture'; }
-  if(SNAP) setTimeout(() => { location.href = 'https://www.snapchat.com/add/' + SNAP; }, 900);
+  window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message());
+});
+$('sendSn').addEventListener('click', () => {
+  if(count() < MIN) return;
+  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
+  const t = message();
+  try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch(e) {}
+  $('sendSn').textContent = 'Copié ✓ collez-le dans Snapchat';
+  if(SNAP) window.location.href = 'https://www.snapchat.com/add/' + SNAP;
 });
 function openLb(src){ $('lbimg').src = src; $('lb').classList.add('on'); }
 function closeLb(){ $('lb').classList.remove('on'); }
