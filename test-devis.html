@@ -241,8 +241,22 @@ function message(){
   t += `\nTotal : ${count()} boîtes`;
   return t;
 }
+function saveState(open){
+  try { localStorage.setItem('affs-devis', JSON.stringify({cart: CART, lots: LOTS, who: $('who').value, ref: REF, open: open === undefined ? $('sheet').classList.contains('on') : open})); } catch(e) {}
+}
+function restoreState(){
+  let st = null; try { st = JSON.parse(localStorage.getItem('affs-devis') || 'null'); } catch(e) {}
+  if(!st) return;
+  const stock = {};
+  for(const g of D.gammes){ for(const s of (g.saveurs || [])) stock[g.id + '|' + s.n] = s.q; for(const l of (g.lots || [])) stock[g.id + '|' + l.nom] = l.saveurs.reduce((a, x) => a + x.q, 0); }
+  for(const [k, n] of Object.entries(st.cart || {})){ const m = stock[k] || 0; if(m > 0) CART[k] = Math.min(n, m); }
+  for(const [k, n] of Object.entries(st.lots || {})){ if(stock[k]) LOTS[k] = stock[k]; }
+  $('who').value = st.who || ''; REF = st.ref || '';
+  render(); updCart();
+  if(st.open && count() > 0){ if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); }
+}
 function updCart(){
-  const n = count();
+  const n = count(); saveState();
   $('cart').classList.toggle('on', n > 0); document.body.classList.toggle('hascart', n > 0);
   $('cartT').textContent = `${n} boîte${n > 1 ? 's' : ''} sélectionnée${n > 1 ? 's' : ''}` + (n < MIN ? ` · minimum ${MIN}` : ' ✓');
 }
@@ -259,10 +273,10 @@ document.addEventListener('click', e => {
   const l = e.target.closest('.lotbtn');
   if(l){ const k = l.dataset.lot; if(LOTS[k]) delete LOTS[k]; else LOTS[k] = Number(l.dataset.n); render(); updCart(); }
 });
-$('cartGo').addEventListener('click', () => { if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); });
-$('sheetX').addEventListener('click', () => $('sheet').classList.remove('on'));
+$('cartGo').addEventListener('click', () => { if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); saveState(true); });
+$('sheetX').addEventListener('click', () => { $('sheet').classList.remove('on'); saveState(false); });
 $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') $('sheet').classList.remove('on'); });
-$('who').addEventListener('input', updSheet);
+$('who').addEventListener('input', () => { updSheet(); saveState(); });
 $('sendWa').addEventListener('click', () => {
   if(count() < MIN) return;
   if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
@@ -314,7 +328,7 @@ async function unlock(code){
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render();
+  chips(); arrivals(); render(); restoreState();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';

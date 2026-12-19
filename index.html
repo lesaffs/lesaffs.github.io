@@ -71,6 +71,32 @@ footer b{color:#fff}
 .lb.on{display:flex}
 .lb img{max-width:100%;max-height:100%;border-radius:10px}
 .lb .x{position:absolute;top:12px;right:14px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--gold);background:#000;color:#fff;font-size:22px;cursor:pointer}
+/* commande */
+.st{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.st button{width:30px;height:30px;border-radius:50%;border:1px solid #c9b48a;background:#fff;color:var(--ink);font:700 16px Poppins,sans-serif;cursor:pointer;line-height:1}
+.st button.p{background:#111;color:var(--gold-l);border-color:#111}
+.st button:disabled{opacity:.3;cursor:default}
+.st .n{min-width:20px;text-align:center;font-weight:700;color:var(--gold-t)}
+.list li.sel{background:#fdf1cf;margin:0 -14px;padding:7px 14px}
+.lotbtn{margin:4px 0 8px;font:600 13px Poppins,sans-serif;border:1px solid #111;background:#fff;color:#111;border-radius:999px;padding:6px 14px;cursor:pointer}
+.lotbtn.on{background:#111;color:var(--gold-l)}
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#000;border-top:3px solid var(--gold);padding:10px max(5vw,16px);display:none}
+.cart.on{display:block}
+.cart .in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.cart .t{flex:1;color:#fff;font-weight:600}
+.cart button{min-height:44px;font:700 15px Poppins,sans-serif;border:0;border-radius:12px;padding:0 18px;cursor:pointer;background:var(--gold);color:#111}
+.sheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border-top:4px solid var(--gold);padding:18px}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .ref{color:var(--gold-t);font-weight:700;font-size:13px}
+.sheet pre{white-space:pre-wrap;font:14px/1.5 Poppins,sans-serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.sheet input{width:100%;font:500 16px Poppins,sans-serif;padding:11px 14px;border:2px solid #d8ccb3;border-radius:12px;margin:6px 0 4px}
+.sheet .acts{display:grid;gap:8px;margin-top:10px}
+.sheet .acts button,.sheet .acts a{min-height:48px;display:flex;align-items:center;justify-content:center;font:700 16px Poppins,sans-serif;border-radius:12px;border:0;cursor:pointer;text-decoration:none}
+.wa{background:#1f9d55;color:#fff}.sn{background:#fffc00;color:#111}.cl{background:transparent;color:var(--mute)!important;border:1px solid var(--line)!important}
+.sheet .note{font-size:12px;color:var(--mute);margin:8px 0 0}
+body.hascart footer{padding-bottom:90px}
 /* écran d'accès */
 .gate{max-width:420px;margin:40px auto;background:var(--card);color:var(--ink);border-radius:16px;border-top:4px solid var(--gold);padding:24px 20px;text-align:center}
 .gate h2{color:var(--ink);justify-content:center;margin:0 0 6px}
@@ -118,6 +144,19 @@ footer b{color:#fff}
   Stock indicatif, sous réserve de disponibilité au moment de la commande. Ne pas diffuser.</p>
   <p>Pour toute demande, contactez votre interlocuteur LES AFFS.</p>
 </footer>
+<div class="cart" id="cart"><div class="in"><div class="t" id="cartT"></div><button type="button" id="cartGo">Voir ma demande de devis</button></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ma demande de devis"><div class="box">
+  <h3>Ma demande de devis</h3><div class="ref" id="ref"></div>
+  <pre id="recap"></pre>
+  <label for="who" style="font-size:14px;font-weight:600">Votre prénom ou pseudo</label>
+  <input id="who" autocomplete="nickname" placeholder="Ex. Samy">
+  <div class="acts">
+    <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
+    <button class="sn" type="button" id="sendSn">Envoyer sur Snapchat</button>
+    <button class="cl" type="button" id="sheetX">Continuer mes choix</button>
+  </div>
+  <p class="note">Ceci est une demande de devis, pas une commande ferme. Votre interlocuteur LES AFFS vous confirme la disponibilité et le prix. Minimum 10 boîtes au total.</p>
+</div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie"><button class="x" type="button" aria-label="Fermer">×</button><img id="lbimg" alt=""></div>
 <script>
 {
@@ -125,7 +164,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const NEW = ['NOUVEL ARRIVAGE', 'RETOUR EN STOCK'];
 let D = {gammes: []}, A = [], brand = 'Toutes', term = '';
+const CART = {}, LOTS = {};
 const $ = id => document.getElementById(id);
+const WA = '33745273977';
+const SNAP = 'snow69213';
+const MIN = 10;
 
 function hl(name){
   if(!term) return esc(name);
@@ -133,11 +176,12 @@ function hl(name){
   if(i < 0) return esc(name);
   return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + term.length)) + '</mark>' + esc(name.slice(i + term.length));
 }
-function row(s){
+function row(s, gid){
   const q = Number(s.q);
-  if(q <= 0) return `<li class="out"><span>${hl(s.n)}</span><span class="q">Rupture</span></li>`;
+  if(q <= 0) return '';
+  const k = gid + '|' + s.n, n = CART[k] || 0;
   const last = q <= 1 ? '<span class="last">Dernières boîtes</span>' : '';
-  return `<li><span>${hl(s.n)}${last}</span><span class="q">×${q}</span></li>`;
+  return `<li class="${n ? 'sel' : ''}"><span>${hl(s.n)}${last}</span><span class="q">×${q}<span class="st"><button type="button" data-k="${esc(k)}" data-d="-1" aria-label="Retirer ${esc(s.n)}" ${n ? '' : 'disabled'}>−</button><span class="n">${n || ''}</span><button class="p" type="button" data-k="${esc(k)}" data-d="1" data-max="${q}" aria-label="Ajouter ${esc(s.n)}" ${n >= q ? 'disabled' : ''}>+</button></span></span></li>`;
 }
 const match = s => !term || norm(s.n).includes(term);
 const sorted = list => [...list.filter(s => s.q > 0), ...list.filter(s => s.q <= 0)];
@@ -156,10 +200,11 @@ function render(){
         const r = l.saveurs.filter(match);
         if(!r.length) return '';
         const n = l.saveurs.reduce((a, s) => a + s.q, 0);
-        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} boîtes</li>` + r.map(row).join('');
+        const lk = g.id + '|' + l.nom;
+        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} boîtes</li><li style="border:0;padding:0"><button type="button" class="lotbtn ${LOTS[lk] ? 'on' : ''}" data-lot="${esc(lk)}" data-n="${n}">${LOTS[lk] ? '✓ Lot ajouté' : 'Ajouter ce lot entier'}</button></li>` + r.map(x => row({n: x.n, q: x.q}, '__lot')).join('').replace(/<span class="st">.*?<\/span><\/span><\/li>/g, '</span></li>');
       }).join('');
     } else {
-      body = sorted(g.saveurs.filter(match)).map(row).join('');
+      body = g.saveurs.filter(match).map(x => row(x, g.id)).join('');
     }
     if(!body) return '';
     shown++; total += Number(g.total) || 0;
@@ -181,6 +226,71 @@ function arrivals(){
   $('arrSec').hidden = false;
   $('arr').innerHTML = A.map(a => `<article>${a.photo ? `<button class="ph" type="button" data-src="${esc(a.photo)}" aria-label="Agrandir la photo ${esc(a.nom)}"><img loading="lazy" src="${esc(a.photo)}" alt="${esc(a.nom)}"></button>` : ''}<div class="b"><h3>${esc(a.nom)}</h3><span class="tag route">${esc(a.statut || 'En route')}</span><ul>${(a.saveurs || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></article>`).join('');
 }
+
+function gname(id){ const g = D.gammes.find(x => x.id === id); return g ? g.nom : id; }
+function count(){ return Object.values(CART).reduce((a, b) => a + b, 0) + Object.values(LOTS).reduce((a, b) => a + b, 0); }
+let REF = '';
+function newRef(){ const d = new Date(); const r = Math.random().toString(36).slice(2, 6).toUpperCase(); return `#AF-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${r}`; }
+function message(){
+  const who = $('who').value.trim();
+  const by = {};
+  for(const [k, n] of Object.entries(CART)){ if(!n) continue; const [gid, name] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; (by[gid] = by[gid] || []).push(`– ${name} x${n}`); }
+  for(const [k, n] of Object.entries(LOTS)){ if(!n) continue; const gid = k.slice(0, k.indexOf('|')); (by[gid] = by[gid] || []).push(`– ${k.slice(k.indexOf('|') + 1)} entier (${n} boîtes)`); }
+  let t = `DEMANDE DE DEVIS LES AFFS ${REF}\nClient : ${who || '…'}\n`;
+  for(const g of D.gammes){ if(!by[g.id]) continue; t += `\n${g.nom} :\n` + by[g.id].join('\n') + '\n'; }
+  t += `\nTotal : ${count()} boîtes`;
+  return t;
+}
+function saveState(open){
+  try { localStorage.setItem('affs-devis', JSON.stringify({cart: CART, lots: LOTS, who: $('who').value, ref: REF, open: open === undefined ? $('sheet').classList.contains('on') : open})); } catch(e) {}
+}
+function restoreState(){
+  let st = null; try { st = JSON.parse(localStorage.getItem('affs-devis') || 'null'); } catch(e) {}
+  if(!st) return;
+  const stock = {};
+  for(const g of D.gammes){ for(const s of (g.saveurs || [])) stock[g.id + '|' + s.n] = s.q; for(const l of (g.lots || [])) stock[g.id + '|' + l.nom] = l.saveurs.reduce((a, x) => a + x.q, 0); }
+  for(const [k, n] of Object.entries(st.cart || {})){ const m = stock[k] || 0; if(m > 0) CART[k] = Math.min(n, m); }
+  for(const [k, n] of Object.entries(st.lots || {})){ if(stock[k]) LOTS[k] = stock[k]; }
+  $('who').value = st.who || ''; REF = st.ref || '';
+  render(); updCart();
+  if(st.open && count() > 0){ if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); }
+}
+function updCart(){
+  const n = count(); saveState();
+  $('cart').classList.toggle('on', n > 0); document.body.classList.toggle('hascart', n > 0);
+  $('cartT').textContent = `${n} boîte${n > 1 ? 's' : ''} sélectionnée${n > 1 ? 's' : ''}` + (n < MIN ? ` · minimum ${MIN}` : ' ✓');
+}
+function updSheet(){
+  const t = message(); $('recap').textContent = t; $('ref').textContent = REF;
+  const ok = count() >= MIN;
+  $('sendWa').style.opacity = $('sendSn').style.opacity = ok ? 1 : .4;
+  $('ref').textContent = REF + (ok ? '' : `  ·  minimum ${MIN} boîtes (encore ${MIN - count()})`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.st button');
+  if(b){ const k = b.dataset.k, d = Number(b.dataset.d); const max = Number(b.closest('.st').querySelector('.p').dataset.max);
+    CART[k] = Math.max(0, Math.min(max, (CART[k] || 0) + d)); if(!CART[k]) delete CART[k]; render(); updCart(); return; }
+  const l = e.target.closest('.lotbtn');
+  if(l){ const k = l.dataset.lot; if(LOTS[k]) delete LOTS[k]; else LOTS[k] = Number(l.dataset.n); render(); updCart(); }
+});
+$('cartGo').addEventListener('click', () => { if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); saveState(true); });
+$('sheetX').addEventListener('click', () => { $('sheet').classList.remove('on'); saveState(false); });
+$('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') $('sheet').classList.remove('on'); });
+$('who').addEventListener('input', () => { updSheet(); saveState(); });
+$('sendWa').addEventListener('click', () => {
+  if(count() < MIN) return;
+  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
+  window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message());
+});
+$('sendSn').addEventListener('click', () => {
+  if(count() < MIN) return;
+  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
+  const t = message();
+  try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch(e) {}
+  $('sendSn').textContent = 'Copié ✓ collez-le dans Snapchat';
+  if(SNAP) window.location.href = 'https://www.snapchat.com/add/' + SNAP;
+});
 function openLb(src){ $('lbimg').src = src; $('lb').classList.add('on'); }
 function closeLb(){ $('lb').classList.remove('on'); }
 
@@ -218,7 +328,7 @@ async function unlock(code){
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render();
+  chips(); arrivals(); render(); restoreState();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';
