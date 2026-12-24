@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LES AFFS – Espace pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--card:#faf6ee;--ink:#1a1712;--mute:#5c5346;--line:#e4dccb;--gold:#d4a537;--gold-l:#f3d27a;--ivory:#f3ede1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.5 Poppins,system-ui,sans-serif}
+.top{background:#000;border-bottom:3px solid var(--gold);padding:16px max(5vw,16px);display:flex;gap:14px;align-items:center}
+.top img{width:56px;height:56px}
+.top .brand{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.06em}
+.top h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.1;color:#fff}
+.top .date{margin-left:auto;text-align:right;color:#bdb3a0;font-size:13px}
+main{max-width:860px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.gate{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;margin:30px auto;text-align:center}
+.gate input{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid #9a7418;border-radius:10px;text-align:center;text-transform:uppercase;margin:10px 0}
+.gate button{font:600 16px Poppins,sans-serif;background:#111;color:var(--gold-l);border:0;border-radius:999px;padding:12px 26px;cursor:pointer}
+.err{color:#b3261e;min-height:1.4em;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden}
+th{background:#111;color:var(--gold-l);font-weight:600;font-size:14px;padding:12px 10px;text-align:left}
+th.n,td.n{text-align:right;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);font-size:15px}
+tr:last-child td{border-bottom:0}
+td.p{font-weight:600}
+.note{color:#cfc6b4;font-size:14px;margin-top:14px}
+.links{margin-top:18px}
+.links a{color:var(--gold-l)}
+</style>
+</head>
+<body>
+<header class="top"><img src="img/logo.png" alt="LES AFFS"><div><div class="brand">LES AFFS</div><h1>Espace pro</h1></div><div class="date">Mis à jour le<br><b id="d"></b></div></header>
+<main>
+<form class="gate" id="gate"><p>Accès réservé aux partenaires LES AFFS. Saisissez votre code Espace pro.</p><input id="code" placeholder="CODE" aria-label="Code Espace pro" required><div class="err" id="err"></div><button>Entrer</button></form>
+<div id="out" hidden>
+<table><thead><tr><th>Produit</th><th class="n">Pièces / boîte</th><th class="n">Prix boîte</th><th class="n">Prix pièce</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="note">Prix grossiste en euros, hors livraison. Retrait sur place, ou livreur externe à la charge du client. Prix susceptibles d'évoluer selon les arrivages.</p>
+<p class="links"><a href="index.html">← Voir l'état du stock</a></p>
+</div>
+</main>
+<script>
+const ENC={"date": "20/12/2026", "it": 200000, "salt": "BpxMdbDNamQxmcKHso/sLQ==", "iv": "N99XEdI4ZiLu60Zr", "ct": "3oEviYIaMNkj+SYZOp7Rqh2cln8kyTPBD19arv1V8espRQbdN6LsNtO/2DlSSiaVYYbwh/Ml7emNgt1DHeDdEYntBvNnj8i8xuR7YW1osUv/sc6ALvJKQop8S9gl80682L21NHoKAkEenyuAuPjwMQHL8kASpBDumLFsKa1H9LxUFG9Cb7D3IsJkBQRGI4yrgeKl4g4RVTgsXJcvHhP3381hrxEMSQBCOcF75mEC/pFPFfNl/TJxCcaCf5lOYbdMweztImiPYz45b8O8XamTK0Li4bZ/U2OzH8WOwPh4J04JDoHYpoSpcvTaWiHXtE71Xd63YfhcBxJ2LSs8WqeskF511pHNhmkzz7Ry0PrAJFeoaZdeKp9eJh8qkOS/LpvMANOhF8XsC9KnRg8cOz0l1DUCCpaz4DpqTsIZ4Nca68FjOZvEJpmu5R4XYo5jMalzIRumgFFejTQbT4jPdFzsAJT+8pOtcdDW9nvJRCBo9XnxXJ8iZy1l03wEG7Ptl3htJcyjaaxTUjadwWl83+MOCKCAjG99dheF9MLKa4K1DINlivQa37uSAjmYqIO9H4UEYmNFukwaBl1Ql9ep3I1kySIi9OSibdAUsRlams3YdSiGmkI//zs9dI5vqlXdcaBn8i/NGe0Upv2tnUOnMJKtsIHidyYLmFdwthpiW9E3RTmwoFvvGteBLwacojYDF4wInwhAiU3pHhnIowBKfSWxAjdY26kUJS5619CIlVpUOY/DKamPBI9lyNkuyeTDoa8QQr2b8TIeT0XjQaQxrQiVEiztoF2OVwzXKQtCBUWd59UR08oTnUr5ZNk9bAJm9bTXTQBzBPOB76po/YlpgO9kjWPw33nM/qQPGb5VZRRXaJsBwVHPi7FjHHHURPD37rIOJryRwGrRLnCAjgfKw6YtRaPUB0CCHs1TH79LnQhNrlFFUCk/6iCDO/1wrWFGG4UPNFq/h2ZwJAEHqdazgV3QwDqGke+g8fmZvXAW/TmZwF9ANA+Fhq5PrK0o9tjkgui+qQ9fdxn4SQgc0G2X2HGnt3bqOKLawpx0WFwhE2hHCDhi5UcuRvEvEiOhKbeHUhaFduK69Dn0AcO1QR6iieMDXtQJcZB9aR9HYTi2PdDI0UwOx8qKvyuaq1DPb586L9lHU8FZA8qZVzAGb4qelBHaFcGDVJ3ArmDilefwv7CgNoslIxGomXxpPe6KDjLjCcLJR0/KgIE59sZVBWS3opkY72bjGk9VEVKfPWLKEfTWBWENDcZaBJmM7soxz1qzFrVjVsEkNqxVSbd1vLQhS+jlaJ3FKgWgtB7E8oNqJD5WI+LFqikn+VzQdu1SFGxESUfGfsCTS4qcXsoQo6t/yIpV+TgqIFInVHbTHMJa7yE91qawiF+qiRwNo7xG8dsJx4sOlp3WpAwdu8AnbE04TEPKESZS2eKAU9sKL8QeiXrJ1Uol2Jx/bEspKnKqjRZ0nUzNIi/mQg=="};
+const $=id=>document.getElementById(id);
+$('d').textContent=ENC.date;
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function unlock(code){
+  const c=code.replace(/\s+/g,'').toUpperCase();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},key,b64(ENC.ct))));
+  if(o.exp&&Date.now()>o.exp) throw new Error('expired');
+  $('tb').innerHTML=o.tarifs.map(t=>`<tr><td>${esc(t.n)}</td><td class="n">${t.pb??'—'}</td><td class="n p">${eur(t.boite)}</td><td class="n">${eur(t.piece)}</td></tr>`).join('');
+  $('gate').hidden=true;$('out').hidden=false;
+  try{localStorage.setItem('affs-pro-code',JSON.stringify({date:ENC.date,code:c}))}catch(e){}
+}
+$('gate').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';try{await unlock($('code').value)}catch(err){$('err').textContent='Code incorrect. Demandez votre code Espace pro à votre interlocuteur LES AFFS.'}});
+(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem('affs-pro-code')||'null')}catch(e){} if(s&&s.code){try{await unlock(s.code)}catch(e){}}})();
+</script>
+</body>
+</html>
