@@ -195,8 +195,8 @@ body.hascart footer{padding-bottom:90px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ma demande de devis"><div class="box">
   <h3>Ma demande de devis</h3><div class="ref" id="ref"></div>
   <pre id="recap"></pre>
-  <label for="who" style="font-size:14px;font-weight:600">Votre prénom ou pseudo</label>
-  <input id="who" autocomplete="nickname" placeholder="Ex. Mon commerce">
+  <label for="who" style="font-size:14px;font-weight:600">Votre nom (obligatoire)</label>
+  <input id="who" autocomplete="nickname" placeholder="Écrivez votre nom">
   <div class="acts">
     <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
     <button class="sn" type="button" id="sendSn">Envoyer sur Snapchat</button>
@@ -362,13 +362,13 @@ $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') fermer()
 $('who').addEventListener('input', () => { updSheet(); saveState(); });
 $('sendWa').addEventListener('click', () => {
   if(!rule().ok) return;
-  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
+  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Écrivez votre nom pour envoyer'; return; }
   prevenir('WhatsApp');
   window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message());
 });
 $('sendSn').addEventListener('click', () => {
   if(!rule().ok) return;
-  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return; }
+  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Écrivez votre nom pour envoyer'; return; }
   prevenir('Snapchat');
   const t = message();
   try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
