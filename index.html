@@ -231,10 +231,31 @@ const ENVOI = 'https://script.google.com/macros/s/AKfycbwZGhQS9cQvj5X7yG8wwtq_La
 const MOI = '33745273977';
 // Une demande envoyée il y a plus de 30 minutes : la suivante prend un nouveau numéro
 function numero(){ let e = null; try { e = JSON.parse(localStorage.getItem('affs-envoi') || 'null'); } catch(x) {} if(!REF || (e && e.ref === REF && Date.now() - e.t > 18e5)) REF = newRef(); }
+// Une demande non reçue est gardée sur le téléphone et renvoyée toute seule, 2 jours au plus.
+// Chaque envoi porte sa date (te) : la même demande renvoyée ne compte qu'une fois.
+let attente = [], minuteur = 0;
+const envoisEnVol = {};
+function lireAttente(){ try { attente = JSON.parse(localStorage.getItem('affs-attente') || '[]'); } catch(e) {} if(!Array.isArray(attente)) attente = []; return attente = attente.filter(x => x && x.te && Date.now() - x.te < 1728e5 && x.n < 40); }
+function garderAttente(l){ attente = l.slice(-5); try { attente.length ? localStorage.setItem('affs-attente', JSON.stringify(attente)) : localStorage.removeItem('affs-attente'); } catch(e) {} }
+function relancer(ref, rate){
+  for(const x of lireAttente()){
+    if((ref && x.ref !== ref) || envoisEnVol[x.te]) continue;
+    envoisEnVol[x.te] = 1;
+    const stop = new AbortController(), m = setTimeout(() => stop.abort(), 45000);
+    fetch(ENVOI, {method: 'POST', keepalive: true, signal: stop.signal, body: x.body}).then(r => r.text()).then(t => ['ok', 'deja', 'traitee', 'non'].includes(t.trim()), () => { if(rate) rate(); return false; }).then(fini => {
+      clearTimeout(m); delete envoisEnVol[x.te];
+      garderAttente(fini ? lireAttente().filter(y => y.te !== x.te) : lireAttente().map(y => y.te === x.te ? {...y, n: y.n + 1} : y));
+      planifier();
+    });
+  }
+}
+function planifier(){ clearTimeout(minuteur); const l = lireAttente(); if(l.length) minuteur = setTimeout(() => document.hidden ? planifier() : relancer(), Math.min(3e5, 2e4 * 2 ** Math.min(...l.map(x => x.n - 1)))); }
 function prevenir(canal){
   try { localStorage.setItem('affs-envoi', JSON.stringify({ref: REF, t: Date.now(), canal, msg: message(), url: canal === 'Snapchat' ? 'https://www.snapchat.com/add/' + SNAP : 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message())})); } catch(e) {}
   const lignes = [...Object.entries(CART), ...Object.entries(LOTS)].filter(x => x[1]).map(([k, n]) => ({g: k.slice(0, k.indexOf('|')), s: k.slice(k.indexOf('|') + 1), q: n}));
-  try { fetch(ENVOI, {method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), canal, lignes})}).catch(() => { if(navigator.onLine === false) merciVu(); }); } catch(e) {}
+  const te = Date.now();
+  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), canal, lignes, te})}]);
+  relancer(REF, () => { if(navigator.onLine === false) merciVu(); });
   setTimeout(merci, 1500);
 }
 const FIVE = new Set(['crown-bar-25k-ultra','jnr-bykux-shisha-90k','jnr-alien-pro-shisha-80k','alfakher-30k','alfakher-40k','alfakher-50k-hypermax-prime','alfakher-60k','starbuzz-50k','jnr-aerox-32k','jnr-lion-king-42k-legal']);
@@ -387,8 +408,9 @@ function merciVu(){ const e = lireEnvoi(); if(e){ e.vu = 1; try { localStorage.s
 $('merciGo').addEventListener('click', () => { const e = lireEnvoi(); if(!e) return; if(e.canal === 'Snapchat'){ try { navigator.clipboard.writeText(e.msg).catch(() => {}); } catch(x) {} } window.location.href = e.url; });
 $('merciMod').addEventListener('click', () => { merciVu(); if(count()) $('cartGo').click(); });
 $('merciNew').addEventListener('click', () => { merciVu(); for(const o of [CART, LOTS]) for(const k of Object.keys(o)) delete o[k]; REF = ''; if($('sheet').classList.contains('on')) fermer(); $('sendSn').textContent = 'Envoyer sur Snapchat'; if(D.gammes.length){ render(); updCart(); } else { try { localStorage.removeItem('affs-devis'); } catch(x) {} } window.scrollTo(0, 0); });
-addEventListener('pageshow', merci);
-document.addEventListener('visibilitychange', () => { if(!document.hidden) merci(); });
+addEventListener('pageshow', () => { merci(); relancer(); });
+addEventListener('online', () => relancer());
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ merci(); relancer(); } });
 // Bouton retour du téléphone : ferme la photo ou le devis au lieu de quitter le site
 function ouvrir(id){ $(id).classList.add('on'); if(!(history.state && history.state.vue)) history.pushState({vue: id}, ''); }
 function cacher(){ $('lb').classList.remove('on'); if($('sheet').classList.contains('on')){ $('sheet').classList.remove('on'); saveState(false); } }
