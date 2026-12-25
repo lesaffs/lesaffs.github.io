@@ -453,7 +453,7 @@ async function unlock(code){
   EXP = o.exp || null; CODE = c;
   if(o.wa){ WA = String(o.wa).replace(/\D/g, ''); SNAP = o.snap || ''; $('sendSn').hidden = !SNAP; }
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
-  try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
+  try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
   chips(); arrivals(); render(); restoreState();
 }
@@ -483,7 +483,7 @@ PRET.then(async enc => {
   if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('affs-code') || 'null'); } catch(e) {}
-  if(saved && saved.date === enc.date){ try { await unlock(saved.code); return; } catch(e) {} }
+  if(saved && saved.code && !(saved.exp && Date.now() > saved.exp)){ try { await unlock(saved.code); return; } catch(e) { try { localStorage.removeItem('affs-code'); } catch(x) {} } }
   ownerUnlock();
 }).catch(() => { $('err').textContent = 'Le stock n\'a pas pu être chargé. Réessayez dans un instant.'; });
 }
