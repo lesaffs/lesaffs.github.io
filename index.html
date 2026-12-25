@@ -481,6 +481,9 @@ const PRET = (async () => {
 PRET.then(async enc => {
   ENC = enc; $('date').textContent = enc.date || '';
   if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
+  const cle = (location.hash.match(/cle=([A-Za-z0-9]+)/) || [])[1];
+  if(location.hash){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} }
+  if(cle){ try { await unlock(cle); return; } catch(e) { $('err').textContent = 'Ce lien ne marche pas. Saisissez votre code.'; } }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('affs-code') || 'null'); } catch(e) {}
   if(saved && saved.code && !(saved.exp && Date.now() > saved.exp)){ try { await unlock(saved.code); return; } catch(e) { try { localStorage.removeItem('affs-code'); } catch(x) {} } }
