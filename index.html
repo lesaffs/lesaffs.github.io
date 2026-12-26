@@ -187,7 +187,8 @@ body.hascart footer{padding-bottom:90px}
   </section>
 </main>
 <footer>
-  <p><b>Document réservé aux professionnels. Vente à l'export uniquement, hors de France.</b><br>
+  <p><b>Document réservé aux professionnels. Vente exclusivement à l'export, vers l'Algérie, le Maroc et la Tunisie. Aucune vente, aucune livraison et aucun retrait pour le marché français.</b><br>
+  Chaque commande n'est validée qu'avec la preuve d'export (EX1) correspondante.<br>
   Stock indicatif, sous réserve de disponibilité au moment de la commande. Ne pas diffuser.</p>
   <p>Pour toute demande, contactez votre interlocuteur LES AFFS.</p>
 </footer>
@@ -197,6 +198,9 @@ body.hascart footer{padding-bottom:90px}
   <pre id="recap"></pre>
   <label for="who" style="font-size:14px;font-weight:600">Votre nom (obligatoire)</label>
   <input id="who" autocomplete="nickname" placeholder="Écrivez votre nom">
+  <label for="dest" style="font-size:14px;font-weight:600;display:block;margin-top:10px">Pays de destination (obligatoire)</label>
+  <select id="dest" style="width:100%;padding:10px;font-size:16px;border-radius:10px"><option value="">Choisir le pays</option><option>Algérie</option><option>Maroc</option><option>Tunisie</option></select>
+  <p style="font-size:12px;margin:6px 0 0">Export uniquement. Marchandise remise au transitaire ou au port avec preuve d'export (EX1).</p>
   <div class="acts">
     <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
     <button class="sn" type="button" id="sendSn">Envoyer sur Snapchat</button>
@@ -254,7 +258,7 @@ function prevenir(canal){
   try { localStorage.setItem('affs-envoi', JSON.stringify({ref: REF, t: Date.now(), canal, msg: message(), url: canal === 'Snapchat' ? 'https://www.snapchat.com/add/' + SNAP : 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message())})); } catch(e) {}
   const lignes = [...Object.entries(CART), ...Object.entries(LOTS)].filter(x => x[1]).map(([k, n]) => ({g: k.slice(0, k.indexOf('|')), s: k.slice(k.indexOf('|') + 1), q: n}));
   const te = Date.now();
-  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), canal, lignes, te})}]);
+  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), dest: $('dest').value, canal, lignes, te})}]);
   relancer(REF, () => { if(navigator.onLine === false) merciVu(); });
   setTimeout(merci, 1500);
 }
@@ -340,13 +344,13 @@ function message(){
   const by = {};
   for(const [k, n] of Object.entries(CART)){ if(!n) continue; const [gid, name] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; (by[gid] = by[gid] || []).push(`– ${name} x${n}`); }
   for(const [k, n] of Object.entries(LOTS)){ if(!n) continue; const gid = k.slice(0, k.indexOf('|')); (by[gid] = by[gid] || []).push(`– ${k.slice(k.indexOf('|') + 1)} entier (${n} boîtes)`); }
-  let t = `DEMANDE DE DEVIS LES AFFS ${REF}\nClient : ${who || '…'}\n`;
+  let t = `DEMANDE DE DEVIS LES AFFS ${REF}\nClient : ${who || '…'}\nDestination (export) : ${$('dest').value || '…'}\n`;
   for(const g of D.gammes){ if(!by[g.id]) continue; t += `\n${g.nom} :\n` + by[g.id].join('\n') + '\n'; }
   t += `\nTotal : ${count()} boîtes`;
   return t;
 }
 function saveState(open){
-  try { localStorage.setItem('affs-devis', JSON.stringify({cart: CART, lots: LOTS, who: $('who').value, ref: REF, open: open === undefined ? $('sheet').classList.contains('on') : open})); } catch(e) {}
+  try { localStorage.setItem('affs-devis', JSON.stringify({cart: CART, lots: LOTS, who: $('who').value, dest: $('dest').value, ref: REF, open: open === undefined ? $('sheet').classList.contains('on') : open})); } catch(e) {}
 }
 function restoreState(){
   let st = null; try { st = JSON.parse(localStorage.getItem('affs-devis') || 'null'); } catch(e) {}
@@ -355,7 +359,7 @@ function restoreState(){
   for(const g of D.gammes){ for(const s of (g.saveurs || [])) stock[g.id + '|' + s.n] = s.q; for(const l of (g.lots || [])) stock[g.id + '|' + l.nom] = l.saveurs.reduce((a, x) => a + x.q, 0); }
   for(const [k, n] of Object.entries(st.cart || {})){ const m = stock[k] || 0; if(m > 0) CART[k] = Math.min(n, m); }
   for(const [k, n] of Object.entries(st.lots || {})){ if(stock[k]) LOTS[k] = stock[k]; }
-  $('who').value = st.who || ''; REF = st.ref || '';
+  $('who').value = st.who || ''; $('dest').value = st.dest || ''; REF = st.ref || '';
   render(); updCart();
   if(st.open && count() > 0){ numero(); updSheet(); ouvrir('sheet'); }
 }
@@ -381,15 +385,18 @@ $('cartGo').addEventListener('click', () => { numero(); updSheet(); ouvrir('shee
 $('sheetX').addEventListener('click', fermer);
 $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') fermer(); });
 $('who').addEventListener('input', () => { updSheet(); saveState(); });
+$('dest').addEventListener('change', () => { updSheet(); saveState(); });
 $('sendWa').addEventListener('click', () => {
   if(!rule().ok) return;
   if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Écrivez votre nom pour envoyer'; return; }
+  if(!$('dest').value){ $('dest').focus(); return; }
   prevenir('WhatsApp');
   window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message());
 });
 $('sendSn').addEventListener('click', () => {
   if(!rule().ok) return;
   if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Écrivez votre nom pour envoyer'; return; }
+  if(!$('dest').value){ $('dest').focus(); return; }
   prevenir('Snapchat');
   const t = message();
   try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
