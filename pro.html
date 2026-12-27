@@ -31,6 +31,18 @@ td.p{font-weight:600}
 .links a{color:var(--gold-l)}
 .export{background:#d4a537;color:#111;text-align:center;font-weight:700;font-size:16px;line-height:1.35;padding:11px 16px}
 .export small{display:block;font-weight:500;font-size:13px}
+.of h2{margin:0;color:var(--gold-l);font-size:clamp(24px,5vw,32px);line-height:1.15}
+.of .fin{display:inline-block;margin:10px 0 12px;background:#b3261e;color:#fff;font-weight:700;border-radius:999px;padding:6px 16px}
+.of .regle{background:var(--card);color:var(--ink);border-radius:14px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.og article{display:flex;gap:14px;align-items:center;background:var(--card);color:var(--ink);border-radius:16px;padding:12px}
+.og img{width:96px;height:112px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.og h3{margin:0;font-size:16px;line-height:1.25}
+.og .px{font-size:26px;font-weight:700;line-height:1.25;color:#8a6510;white-space:nowrap}
+.og .px small{font-size:14px;font-weight:600}
+.og .lt{font-size:14px;color:var(--mute)}.og .lt b{color:var(--ink)}
+.of .ht{font-size:20px;margin:28px 0 10px}
+@media(max-width:600px){table{font-size:13px}th,td,td.n,th.n{padding:9px 6px;font-size:12.5px}th.n{white-space:normal}}
 </style>
 </head>
 <body>
@@ -39,13 +51,16 @@ td.p{font-weight:600}
 <main>
 <form class="gate" id="gate"><p>Accès réservé aux partenaires LES AFFS. Saisissez votre code Espace pro.</p><input id="code" placeholder="CODE" aria-label="Code Espace pro" required><div class="err" id="err"></div><button>Entrer</button></form>
 <div id="out" hidden>
+<section class="of" id="of" hidden><h2>Offres de fin d'année</h2><div class="fin">Offre jusqu'au 3 janvier</div>
+<p class="regle"><b>Minimum 100 pièces par modèle.</b> Un seul modèle par lot : pas de 50 + 50. Al Fakher 25K : par lot de 200 uniquement. Les derniers lots se vendent entiers.</p>
+<div class="og" id="og"></div><h2 class="ht">Hors promotion</h2></section>
 <table><thead><tr><th>Produit</th><th class="n">Pièces / boîte</th><th class="n">Prix boîte</th><th class="n">Prix pièce</th></tr></thead><tbody id="tb"></tbody></table>
-<p class="note">Prix grossiste en euros, hors livraison. Retrait sur place, ou livreur externe à la charge du client. Prix susceptibles d'évoluer selon les arrivages.</p>
+<p class="note">Prix grossiste en euros, hors livraison. Retrait sur place, ou livreur externe à la charge du client. Prix susceptibles d'évoluer selon les arrivages. Dans la limite du stock. Interdit aux moins de 18 ans. La nicotine crée une forte dépendance.</p>
 <p class="links"><a href="index.html">← Voir l'état du stock</a></p>
 </div>
 </main>
 <script>
-const ENC={"date": "20/12/2026", "it": 200000, "salt": "BpxMdbDNamQxmcKHso/sLQ==", "iv": "N99XEdI4ZiLu60Zr", "ct": "3oEviYIaMNkj+SYZOp7Rqh2cln8kyTPBD19arv1V8espRQbdN6LsNtO/2DlSSiaVYYbwh/Ml7emNgt1DHeDdEYntBvNnj8i8xuR7YW1osUv/sc6ALvJKQop8S9gl80682L21NHoKAkEenyuAuPjwMQHL8kASpBDumLFsKa1H9LxUFG9Cb7D3IsJkBQRGI4yrgeKl4g4RVTgsXJcvHhP3381hrxEMSQBCOcF75mEC/pFPFfNl/TJxCcaCf5lOYbdMweztImiPYz45b8O8XamTK0Li4bZ/U2OzH8WOwPh4J04JDoHYpoSpcvTaWiHXtE71Xd63YfhcBxJ2LSs8WqeskF511pHNhmkzz7Ry0PrAJFeoaZdeKp9eJh8qkOS/LpvMANOhF8XsC9KnRg8cOz0l1DUCCpaz4DpqTsIZ4Nca68FjOZvEJpmu5R4XYo5jMalzIRumgFFejTQbT4jPdFzsAJT+8pOtcdDW9nvJRCBo9XnxXJ8iZy1l03wEG7Ptl3htJcyjaaxTUjadwWl83+MOCKCAjG99dheF9MLKa4K1DINlivQa37uSAjmYqIO9H4UEYmNFukwaBl1Ql9ep3I1kySIi9OSibdAUsRlams3YdSiGmkI//zs9dI5vqlXdcaBn8i/NGe0Upv2tnUOnMJKtsIHidyYLmFdwthpiW9E3RTmwoFvvGteBLwacojYDF4wInwhAiU3pHhnIowBKfSWxAjdY26kUJS5619CIlVpUOY/DKamPBI9lyNkuyeTDoa8QQr2b8TIeT0XjQaQxrQiVEiztoF2OVwzXKQtCBUWd59UR08oTnUr5ZNk9bAJm9bTXTQBzBPOB76po/YlpgO9kjWPw33nM/qQPGb5VZRRXaJsBwVHPi7FjHHHURPD37rIOJryRwGrRLnCAjgfKw6YtRaPUB0CCHs1TH79LnQhNrlFFUCk/6iCDO/1wrWFGG4UPNFq/h2ZwJAEHqdazgV3QwDqGke+g8fmZvXAW/TmZwF9ANA+Fhq5PrK0o9tjkgui+qQ9fdxn4SQgc0G2X2HGnt3bqOKLawpx0WFwhE2hHCDhi5UcuRvEvEiOhKbeHUhaFduK69Dn0AcO1QR6iieMDXtQJcZB9aR9HYTi2PdDI0UwOx8qKvyuaq1DPb586L9lHU8FZA8qZVzAGb4qelBHaFcGDVJ3ArmDilefwv7CgNoslIxGomXxpPe6KDjLjCcLJR0/KgIE59sZVBWS3opkY72bjGk9VEVKfPWLKEfTWBWENDcZaBJmM7soxz1qzFrVjVsEkNqxVSbd1vLQhS+jlaJ3FKgWgtB7E8oNqJD5WI+LFqikn+VzQdu1SFGxESUfGfsCTS4qcXsoQo6t/yIpV+TgqIFInVHbTHMJa7yE91qawiF+qiRwNo7xG8dsJx4sOlp3WpAwdu8AnbE04TEPKESZS2eKAU9sKL8QeiXrJ1Uol2Jx/bEspKnKqjRZ0nUzNIi/mQg=="};
+const ENC={"date":"27/12/2026","it":600000,"salt":"2R3rjf6gtYbvsrtFzjYTNg==","iv":"H2E55r0Fo4v2a9ho","ct":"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"};
 const $=id=>document.getElementById(id);
 $('d').textContent=ENC.date;
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -57,7 +72,10 @@ async function unlock(code){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},key,b64(ENC.ct))));
   if(o.exp&&Date.now()>o.exp) throw new Error('expired');
-  $('tb').innerHTML=o.tarifs.map(t=>`<tr><td>${esc(t.n)}</td><td class="n">${t.pb??'—'}</td><td class="n p">${eur(t.boite)}</td><td class="n">${eur(t.piece)}</td></tr>`).join('');
+  const of=o.offre&&Date.now()<=o.offre.fin?o.offre:null;
+  $('of').hidden=!of;
+  if(of) $('og').innerHTML=of.items.map(i=>`<article><img src="img/${esc(i.ph)}.jpg" alt="${esc(i.n)}"><div><h3>${esc(i.n)}</h3><div class="px">${eur(i.p)} <small>la pièce</small></div><div class="lt">${i.der?'Dernier lot, '+i.lot+' pièces':i.lot===200?'Par lot de 200 uniquement':'Lot de '+i.lot+' pièces'}\u00a0: <b>${eur(i.prix)}</b><br>Boîtes de ${i.pb}</div></div></article>`).join('');
+  $('tb').innerHTML=o.tarifs.filter(t=>!of||of.hors.includes(t.n)).map(t=>`<tr><td>${esc(t.n)}</td><td class="n">${t.pb??'—'}</td><td class="n p">${eur(t.boite)}</td><td class="n">${eur(t.piece)}</td></tr>`).join('');
   $('gate').hidden=true;$('out').hidden=false;
   try{localStorage.setItem('affs-pro-code',JSON.stringify({date:ENC.date,code:c}))}catch(e){}
 }
