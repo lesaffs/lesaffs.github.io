@@ -334,7 +334,7 @@ function chips(){
 function arrivals(){
   if(!A.length) return;
   $('arrSec').hidden = false;
-  $('arr').innerHTML = A.map(a => `<article>${a.photo ? `<button class="ph" type="button" data-src="${esc(a.photo)}" aria-label="Agrandir la photo ${esc(a.nom)}"><img loading="lazy" src="${esc(a.photo)}" alt="${esc(a.nom)}"></button>` : ''}<div class="b"><h3>${esc(a.nom)}</h3><span class="tag route">${esc(a.statut || 'En route')}</span><ul>${(a.saveurs || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></article>`).join('');
+  $('arr').innerHTML = A.map(a => `<article>${a.photo ? `<button class="ph" type="button" data-src="${esc(a.photo)}" aria-label="Agrandir la photo ${esc(a.nom)}"><img loading="lazy" src="${esc(a.photo)}" alt="${esc(a.nom)}"></button>` : ''}<div class="b"><h3>${esc(a.nom)}</h3><span class="tag route">${esc(a.statut || 'En route')}</span>${a.pb ? ` <span class="pill">Boîte de ${Number(a.pb)} pcs</span>` : ''}<ul>${(a.saveurs || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></article>`).join('');
 }
 
 function gname(id){ const g = D.gammes.find(x => x.id === id); return g ? g.nom : id; }
