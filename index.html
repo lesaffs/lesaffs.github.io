@@ -151,6 +151,7 @@ footer b{color:var(--ink)}
 body.hascart footer{padding-bottom:90px}
 .export{background:#d4a537;color:#111;text-align:center;font-weight:700;font-size:16px;line-height:1.35;padding:11px 16px}
 .export small{display:block;font-weight:500;font-size:13px}
+.promo{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;background:#b3261e;color:#fff;text-decoration:none;font-weight:700;font-size:15px;line-height:1.3;padding:10px 16px;text-align:center}.promo[hidden]{display:none}.promo b{background:#fff;color:#b3261e;border-radius:999px;padding:3px 12px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -160,6 +161,7 @@ body.hascart footer{padding-bottom:90px}
   <div class="date">Stock du<b id="date">…</b></div>
 </header>
 <div class="export">Export uniquement · EX1 obligatoire<small>Algérie, Maroc, Tunisie. Réservé aux professionnels.</small></div>
+<a class="promo" id="promo" href="pro.html" hidden><span>Promos jusqu'au 3 janvier 23 h 59</span><b id="promoR"></b></a>
 <p class="lead">Quantités indicatives du jour, en boîtes, par gamme. Mise à jour quotidienne. <a href="pro.html" style="color:#f3d27a;font-weight:600;white-space:nowrap;border:1px solid #9a7418;border-radius:999px;padding:2px 12px;text-decoration:none;margin-left:6px">Espace pro</a></p>
 <div class="stats" id="stats" hidden></div>
 <form class="gate" id="gate" autocomplete="off">
@@ -507,6 +509,9 @@ async function ownerUnlock(){
     if(c && $('gate') && !$('gate').hidden){ await unlock(String(c)); }
   } catch(e) {}
 }
+/* Bandeau des promos : date de fin et compte à rebours. Disparaît tout seul à la fin. */
+(()=>{const FIN=1799017199000,b=document.getElementById('promo'),c=document.getElementById('promoR'),z=n=>String(n).padStart(2,'0');
+const t=()=>{const r=FIN-Date.now();if(r<=0){b.hidden=true;return clearInterval(i)}const s=Math.floor(r/1000),j=Math.floor(s/86400);c.textContent='Reste '+(j?j+' j ':'')+z(Math.floor(s%86400/3600))+' h '+z(Math.floor(s%3600/60))+' min '+z(s%60)+' s';b.hidden=false};const i=setInterval(t,1000);t()})();
 const PRET = (async () => {
   return ENC = await fetch('stock.enc.json', {cache: 'no-store'}).then(r => r.json());
 })();
