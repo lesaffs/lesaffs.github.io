@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-0918"></script>
-<script src="app.js?v=20261231-0918" async></script>
+<script src="comptes.js?v=20261231-0953"></script>
+<script src="app.js?v=20261231-0953" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -522,7 +522,10 @@ function jourStock(d){
   const n = x => { const m = String(x || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? +(m[3] + m[2] + m[1]) : 0; };
   return n(d) > n(p) ? d : p;
 }
-setInterval(() => { if(ENC && $('date')) { const j = jourStock(ENC.date); if($('date').textContent !== j) $('date').textContent = j; } }, 60000);
+// Date du jour (heure de Paris), calculée sur l'appareil : à l'ouverture sans attendre le réseau, à chaque retour sur l'application, puis toutes les 30 secondes.
+function majDate(){ const j = jourStock(ENC && ENC.date); if($('date').textContent !== j) $('date').textContent = j; }
+majDate(); setInterval(majDate, 30000);
+addEventListener('pageshow', majDate); addEventListener('focus', majDate); document.addEventListener('visibilitychange', majDate);
 function allerCible(){ if(!CIBLE) return; if(CIBLE === 'commande'){ CIBLE = ''; if(count() > 0) $('cartGo').click(); return; } const el = document.getElementById(CIBLE); CIBLE = ''; if(el) setTimeout(() => el.scrollIntoView({block: 'start'}), 80); }
 function lockIfExpired(){
   if(EXP && Date.now() > EXP && $('gate').hidden){
@@ -554,7 +557,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-0918';
+const VP='20261231-0953';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){

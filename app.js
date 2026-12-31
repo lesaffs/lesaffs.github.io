@@ -192,10 +192,15 @@
     try {
       const r = await fetch(location.pathname, {cache: 'no-store'}); if(!r.ok) return;
       const t = await r.text(); if(!/LES AFFS/.test(t)) return;
+      // Page affichée plus ancienne que celle du site (copie de secours servie sur réseau lent) : recharger aussi.
+      const v = h => (String(h).match(/app\.js\?v=([\w-]+)/) || [])[1] || '';
+      const ici = [...document.scripts].map(s => v(s.src)).find(Boolean) || '';
+      if(v(t) && v(t) !== ici) return rafraichir();
       if(empreintePage === null) empreintePage = t; else if(t !== empreintePage) rafraichir();
     } catch(e) {}
   }
-  addEventListener('load', () => setTimeout(verifier, 1500));
+  if(document.readyState === 'complete') setTimeout(verifier, 1500); else addEventListener('load', () => setTimeout(verifier, 1500));
+  addEventListener('pageshow', e => { if(e.persisted) verifier(); });
   document.addEventListener('visibilitychange', () => { if(document.hidden ? aRecharger : Date.now() - dernier > 20000) verifier(); });
   setInterval(() => { if(!document.hidden) verifier(); }, 300000);
 
