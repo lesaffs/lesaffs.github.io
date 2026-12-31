@@ -13,8 +13,35 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1558"></script>
-<script src="app.js?v=20261231-1558" async></script>
+<script>
+/* Filet : écrit en JavaScript ancien, chargé avant tout le reste. Le formulaire du code ne recharge jamais la page,
+   et toute erreur de la page s'affiche en clair dans un bandeau rouge. */
+(function(){
+  var vu = [];
+  function dire(t){
+    try {
+      if(vu.indexOf(t) >= 0) return; vu.push(t);
+      var b = document.getElementById('filet');
+      if(!b){ b = document.createElement('div'); b.id = 'filet'; b.setAttribute('role', 'alert');
+        b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b3261e;color:#fff;font:600 14px/1.4 -apple-system,system-ui,sans-serif;padding:12px 14px;white-space:pre-wrap;word-break:break-word;max-height:45%;overflow:auto';
+        (document.body || document.documentElement).appendChild(b); }
+      b.textContent = 'Problème sur la page. Envoyez une capture de ce message à LES AFFS :\n' + vu.join('\n');
+    } catch(e) {}
+  }
+  window.AFFS_DIRE = dire;
+  window.addEventListener('error', function(e){
+    if(e && e.target && e.target !== window && e.target.tagName === 'SCRIPT'){ dire('Fichier non chargé : ' + String(e.target.src || '').split('/').pop()); return; }
+    if(e && e.target && e.target !== window) return;
+    dire((e && e.message ? e.message : 'Erreur') + ' (' + String(e && e.filename || '').split('/').pop().split('?')[0] + ' ligne ' + (e && e.lineno) + ':' + (e && e.colno) + ')');
+  }, true);
+  window.addEventListener('unhandledrejection', function(e){ var r = e && e.reason; dire('Promesse : ' + (r && (r.message || r.name) ? (r.name || '') + ' ' + (r.message || '') : String(r))); });
+  document.addEventListener('submit', function(e){
+    if(e.target && e.target.id === 'gate'){ e.preventDefault(); if(!window.AFFS_PRET) dire('La page n\'a pas démarré sur ce téléphone (le code n\'est pas en cause).'); }
+  }, true);
+})();
+</script>
+<script src="comptes.js?v=20261231-1603"></script>
+<script src="app.js?v=20261231-1603" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -557,7 +584,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-1558';
+const VP='20261231-1603';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
@@ -607,10 +634,12 @@ async function unlock(code, parCompte){
   if(parCompte && MOI_C){ if(!$('who').value) $('who').value = MOI_C.nom || ''; if(!$('dest').value && MOI_C.pays) $('dest').value = MOI_C.pays; }
   allerCible();
 }
+window.AFFS_PRET = 1;
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';
   try { await PRET; await unlock($('code').value); }
-  catch(err) { $('err').textContent = ENC ? 'Code incorrect ou expiré. Demandez votre code à votre interlocuteur LES AFFS.' : 'Le stock n\'a pas pu être chargé. Réessayez.'; }
+  catch(err) { $('err').textContent = ENC ? 'Code incorrect ou expiré. Demandez votre code à votre interlocuteur LES AFFS.' : 'Le stock n\'a pas pu être chargé. Réessayez.';
+    const m = err && err.message; if(m !== 'bad code' && m !== 'expired' && window.AFFS_DIRE) AFFS_DIRE('Code : ' + (err && err.name || '') + ' ' + (m || err)); }
   $('go').disabled = false; $('go').textContent = 'Voir le stock';
 });
 async function ownerUnlock(){
