@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1505"></script>
-<script src="app.js?v=20261231-1505" async></script>
+<script src="comptes.js?v=20261231-1520"></script>
+<script src="app.js?v=20261231-1520" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -118,11 +118,11 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
   <!-- Connexion -->
   <form id="vEntrer" hidden autocomplete="on">
     <h2>Connexion</h2>
-    <p class="intro">Votre identifiant et votre mot de passe vous sont remis par votre interlocuteur LES AFFS.</p>
-    <label for="id">Identifiant</label>
+    <p class="intro">Votre identifiant et votre mot de passe vous sont remis par votre interlocuteur LES AFFS. Vous avez seulement un code d'accès ? Saisissez-le dans la première case, sans mot de passe.</p>
+    <label for="id">Identifiant ou code d'accès</label>
     <input id="id" name="username" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Votre identifiant" required>
     <label for="mdp">Mot de passe</label>
-    <div class="ch"><input id="mdp" name="password" type="password" autocomplete="current-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="mdp" aria-pressed="false">Afficher</button></div>
+    <div class="ch"><input id="mdp" name="password" type="password" autocomplete="current-password" autocapitalize="none" maxlength="100"><button class="voir" type="button" data-voir="mdp" aria-pressed="false">Afficher</button></div>
     <button class="btn or" id="entrerGo">Se connecter</button>
     <p class="msg" id="entrerMsg" role="alert"></p>
     <p class="aide">Vous restez connecté sur cet appareil. Mot de passe oublié ? Demandez-en un nouveau à votre interlocuteur LES AFFS.</p>
@@ -223,11 +223,35 @@ async function commandes(){
   }).join('') : '<p class="vide">Aucune commande pour le moment. Vos commandes envoyées depuis le stock apparaîtront ici.</p>';
 }
 // Session refusée par le service : compte coupé, mot de passe remis à neuf, ou plus de 30 jours sans ouvrir.
+// Le code d'accès partagé ouvre-t-il le stock ? Tout se passe sur l'appareil : le code n'est envoyé nulle part.
+async function codeStock(v){
+  const k = String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if(k.length < 3 || k.length > 24) return false;
+  try {
+    const E = await fetch('stock.enc.json', {cache: 'no-store'}).then(r => r.json()), b = s => Uint8Array.from(atob(s), x => x.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']);
+    const cle = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b(E.salt), iterations: E.it, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    for(const x of (Array.isArray(E.keys) && E.keys.length ? E.keys : [{iv: E.iv, ct: E.ct}])){
+      let o = null;
+      try { o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b(x.iv)}, cle, b(x.ct)))); } catch(e) { continue; }
+      if(o.exp && Date.now() > o.exp) return false;
+      try { localStorage.setItem('affs-code', JSON.stringify({date: E.date, code: k, exp: o.exp || null})); } catch(e) {}
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
 function dehors(){ COMPTES.oublier(); vue('vEntrer'); dire('entrerMsg', 'Votre session a pris fin. Reconnectez-vous.', true); }
 
 $('vEntrer').addEventListener('submit', async e => {
   e.preventDefault(); dire('entrerMsg', '');
   const id = COMPTES.propre($('id').value), mdp = $('mdp').value;
+  // Code d'accès partagé (sans compte) tapé ici, dans l'une ou l'autre case : on ouvre le stock, comme sur la page d'accueil.
+  occupe($('entrerGo'), 'Vérification…');
+  const parCode = await codeStock($('id').value) || (mdp ? await codeStock(mdp) : false);
+  occupe($('entrerGo'));
+  if(parCode){ location.href = 'index.html'; return; }
+  if(id.length >= 3 && !mdp) return dire('entrerMsg', 'Ce code d\'accès n\'est pas reconnu. Si vous avez un compte, saisissez aussi votre mot de passe.');
   if(id.length < 3 || !mdp) return dire('entrerMsg', REFUS);
   occupe($('entrerGo'), 'Vérification…');
   const r = await COMPTES.entrer(id, mdp);

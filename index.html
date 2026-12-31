@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1505"></script>
-<script src="app.js?v=20261231-1505" async></script>
+<script src="comptes.js?v=20261231-1520"></script>
+<script src="app.js?v=20261231-1520" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -557,7 +557,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-1505';
+const VP='20261231-1520';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
@@ -584,7 +584,8 @@ function vitrine(){
   text(); place(); run();
 }
 async function unlock(code, parCompte){
-  const c = code.trim().toUpperCase();
+  // Majuscules ou minuscules, espaces et ponctuation recopiés d'un message : peu importe.
+  const c = String(code == null ? '' : code).toUpperCase().replace(/[^A-Z0-9-]/g, '');
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(ENC.salt), iterations: ENC.it, hash: 'SHA-256'},
     base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
@@ -601,7 +602,8 @@ async function unlock(code, parCompte){
   // Client connecté à son compte : le code du stock reste en mémoire, il n'est pas gardé sur l'appareil.
   try { parCompte ? localStorage.removeItem('affs-code') : localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render(); restoreState(); vitrine();
+  // Le code est bon : le stock s'ouvre même si un élément de la page ne s'affiche pas sur ce téléphone.
+  for(const f of [chips, arrivals, render, restoreState, vitrine]) try { f(); } catch(e) { console.error(e); }
   if(parCompte && MOI_C){ if(!$('who').value) $('who').value = MOI_C.nom || ''; if(!$('dest').value && MOI_C.pays) $('dest').value = MOI_C.pays; }
   allerCible();
 }
