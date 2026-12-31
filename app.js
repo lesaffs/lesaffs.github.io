@@ -32,7 +32,7 @@
 .affs-fiche.haut .bo{border-radius:0 0 22px 22px;padding:calc(64px + env(safe-area-inset-top)) 20px 20px}
 .affs-fiche .x{position:absolute;right:8px;top:8px;color:#f3ede1}
 .affs-fiche.haut .x{top:auto;bottom:8px}
-.affs-fiche .ti{margin:0 44px 4px 0;font-size:19px;line-height:1.2;color:#f3d27a;font-weight:700}
+.affs-fiche .ti{margin:0 44px 14px 0;font-size:19px;line-height:1.2;color:#f3d27a;font-weight:700}
 .affs-fiche .so{margin:0 0 14px;color:#bdb3a0;font-size:13px}
 .affs-fiche ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .affs-fiche li{display:flex;align-items:center;gap:14px;background:#faf6ee;color:#1a1712;border-radius:16px;padding:12px 14px}
@@ -41,11 +41,6 @@
 .affs-fiche li .t small{display:block;font-weight:400;font-size:12.5px;color:#5c5346}
 .affs-fiche li svg{flex:none;width:40px;height:40px}
 .affs-fiche li[role=button]{cursor:pointer}
-.affs-fiche .pa{display:flex;gap:8px;margin-top:12px}
-.affs-fiche .pa a,.affs-fiche .pa button{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font:700 14px Poppins,system-ui,sans-serif;border:0;border-radius:12px;cursor:pointer;padding:0 6px}
-.affs-fiche .pa .pg{background:#0b0b0b;color:#f3d27a;box-shadow:0 0 0 2px #d4a537 inset}
-.affs-fiche .pa .wa{background:#1f9d55;color:#fff}
-.affs-fiche .pa .sn{background:#fffc00;color:#111}
 .affs-fiche p.so.si+ol{margin-top:0}
 .affs-fiche.app .bo{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 .affs-fiche .cp{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-align:center;text-decoration:none;margin-top:4px;font:700 16px Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#f3d27a,#d4a537);color:#111;border:0;border-radius:14px;cursor:pointer}
@@ -129,7 +124,7 @@
   // « partage » : le lien est copié pour être envoyé à quelqu'un. Sinon : pour être collé dans Safari ou Chrome.
   async function copierLien(partage){
     const t = lienPage(), ok = await copier(t);
-    dire(ok ? (partage ? 'Lien copié, collez-le dans votre message.' : 'Lien copié. Ouvrez ' + NAVIG + ' et collez-le dans la barre d\'adresse.') : 'Copie impossible ici. Recopiez ce lien : ' + t);
+    dire(ok ? (partage ? 'Lien copié, collez-le dans votre message.' : 'Lien copié. Collez-le dans ' + NAVIG + '.') : 'Copie impossible ici. Recopiez ce lien : ' + t);
     return ok;
   }
   // Partager : la feuille de partage du téléphone si elle existe, sinon le lien est copié. Jamais de bouton muet.
@@ -147,56 +142,39 @@
     mode = mode || (INTEGRE && (IOS || ANDROID) ? 'integre' : AUTRE ? 'safari' : IOS ? 'ios' : 'manuel');
     const haut = mode === 'ios' && (IPAD || AUTRE);          // bouton Partager en haut à droite
     const recent = mode === 'ios' && !haut && SAFARI >= 26;  // Safari récent : Partager est rangé dans « ••• », en bas à droite
-    const peutPartager = typeof navigator.share === 'function', U = encodeURIComponent(lienPage());
-    // Partager le site : feuille de partage du téléphone (ou copie du lien), et deux liens directs. Aucun numéro : le client choisit son contact.
-    const rangee = `<p class="so si">Partager le site :</p><div class="pa"><button type="button" class="pg" data-a="partager">${peutPartager ? 'Partager' : 'Copier le lien'}</button><a class="wa" data-a="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${U}">WhatsApp</a><a class="sn" data-a="sn" target="_blank" rel="noopener" href="https://www.snapchat.com/scan?attachmentUrl=${U}">Snapchat</a></div>`;
-    let titre, sous, corps;
+    let titre, corps;
+    const pas = (n, t, petit, ic, attr) => `<li${attr || ''}><span class="n">${n}</span><span class="t">${t}${petit ? '<small>' + petit + '</small>' : ''}</span>${ic}</li>`;
     if(mode === 'integre'){
-      titre = 'Ouvrez d\'abord dans ' + NAVIG;
-      sous = "L'installation est impossible depuis cette application. Elle se fait dans " + NAVIG + '.';
-      corps = (ANDROID ? `<a class="cp" data-a="chrome" href="${lienNavig()}">Ouvrir dans Chrome</a><p class="so si">Si rien ne se passe :</p>` : '')
-        + `<button type="button" class="cp${ANDROID ? ' bis' : ''}" data-a="copier">Copier le lien</button>`
-        + `<p class="so si">Puis ouvrez ${NAVIG} et collez le lien dans la barre d'adresse. Autre façon :</p>`
-        + `<ol><li><span class="n">1</span><span class="t">Touchez ••• ou l'icône de partage<small>En haut ou en bas de cet écran, selon l'application</small></span>${IC_POINTS}</li><li><span class="n">2</span><span class="t">Choisissez « Ouvrir dans ${NAVIG} »<small>Ou « Ouvrir dans le navigateur »</small></span>${IC_SAFARI}</li></ol>`
-        + rangee + '<div class="et" role="status"></div>';
+      // Dans Snapchat, WhatsApp, Instagram… : une seule chose à faire, ouvrir la page dans le vrai navigateur.
+      titre = 'Ouvrez dans ' + NAVIG;
+      corps = (ANDROID ? `<a class="cp" data-a="chrome" href="${lienNavig()}">Ouvrir dans Chrome</a>` : '')
+        + `<button type="button" class="cp${ANDROID ? ' bis' : ''}" data-a="copier">Copier le lien</button>`;
     } else if(mode === 'safari'){
-      titre = 'Installer LES AFFS';
-      sous = 'Gratuit, sans store. Deux façons, selon votre iPhone.';
-      corps = `<p class="so si" style="margin-top:0">Dans ce navigateur (iPhone à jour, iOS 16.4 ou plus récent) :</p><ol><li><span class="n">1</span><span class="t">Touchez Partager ou •••<small>À côté de l'adresse, en haut ou en bas de l'écran</small></span>${IC_PARTAGER}</li><li><span class="n">2</span><span class="t">Choisissez « Ajouter à l'écran d'accueil »<small>Faites défiler la liste si besoin, puis touchez Ajouter</small></span>${IC_AJOUTER}</li></ol>`
-        + `<p class="so si">Cette ligne n'apparaît pas ? Passez par Safari :</p><button type="button" class="cp bis" data-a="copier" style="margin-top:0">Copier le lien</button><p class="so" style="margin:8px 0 0">Ouvrez Safari, collez le lien, puis Partager → « Sur l'écran d'accueil ».</p>`
-        + rangee + '<div class="et" role="status"></div>';
+      // Chrome, Firefox, Edge sur iPhone : les deux mêmes gestes que dans Safari.
+      titre = "Installer l'application";
+      corps = '<ol>' + pas(1, 'Touchez Partager ou •••', '', IC_PARTAGER) + pas(2, "« Ajouter à l'écran d'accueil »", '', IC_AJOUTER) + '</ol>';
     } else if(mode === 'ios'){
-      titre = 'Installer LES AFFS en 2 gestes';
-      sous = "Gratuit, sans store. Sur iPhone, l'installation passe par le bouton Partager de " + (AUTRE ? 'votre navigateur' : 'Safari') + '.';
-      corps = `<ol><li role="button" tabindex="0" data-a="ou"><span class="n">1</span><span class="t">Touchez Partager<small>${haut ? "En haut de l'écran" : recent ? "En bas de l'écran. S'il n'y est pas : touchez d'abord •••" : "En bas de l'écran, au milieu"}</small></span>${recent ? IC_POINTS : ''}${IC_PARTAGER}</li><li role="button" tabindex="0" data-a="ou2"><span class="n">2</span><span class="t">Choisissez « Sur l'écran d'accueil »<small>Faites défiler la liste si besoin, puis touchez Ajouter</small></span>${IC_AJOUTER}</li></ol>`
-        + `<p class="so si">Pas de ligne « Sur l'écran d'accueil » ? La page est ouverte dans une autre application : copiez le lien et collez-le dans Safari.</p>`
-        + '<button type="button" class="cp bis" data-a="copier">Copier le lien</button>'
-        + rangee + '<div class="et" role="status"></div>'
+      titre = "Installer l'application";
+      corps = '<ol>' + pas(1, 'Touchez Partager', recent ? "S'il n'y est pas : touchez d'abord •••" : '', (recent ? IC_POINTS : '') + IC_PARTAGER, ' role="button" tabindex="0" data-a="ou"') + pas(2, "« Sur l'écran d'accueil »", '', IC_AJOUTER, ' role="button" tabindex="0" data-a="ou2"') + '</ol>'
         + `<div class="fl${recent ? ' dr' : ''}">${FLECHE}</div>`;
     } else {
-      titre = 'Installer LES AFFS';
-      sous = "Gratuit, sans store. L'installation se fait depuis le menu de votre navigateur.";
-      corps = `<ol><li><span class="n">1</span><span class="t">Ouvrez le menu du navigateur<small>Les trois points, en haut à droite de l'écran</small></span>${IC_POINTS}</li><li><span class="n">2</span><span class="t">Choisissez « Installer l'application »<small>Ou « Ajouter à l'écran d'accueil ». Déjà installée ? Ouvrez-la depuis votre écran d'accueil.</small></span>${IC_AJOUTER}</li></ol>`
-        + rangee + '<div class="et" role="status"></div>';
+      titre = "Installer l'application";
+      corps = '<ol>' + pas(1, 'Ouvrez le menu ⋮ du navigateur', '', IC_POINTS) + pas(2, "« Installer l'application »", "Ou « Ajouter à l'écran d'accueil »", IC_AJOUTER) + '</ol>';
     }
-    fiche = el('div', 'affs-fiche' + (haut ? ' haut' : '') + (mode === 'ios' ? '' : ' app'), `<div class="bo"><button type="button" class="x" aria-label="Fermer">×</button><div class="ti" role="heading" aria-level="2" id="affs-fiche-t">${titre}</div><p class="so">${sous}</p>${corps}</div>`);
+    corps += '<div class="et" role="status"></div>';
+    fiche = el('div', 'affs-fiche' + (haut ? ' haut' : '') + (mode === 'ios' ? '' : ' app'), `<div class="bo"><button type="button" class="x" aria-label="Fermer">×</button><div class="ti" role="heading" aria-level="2" id="affs-fiche-t">${titre}</div>${corps}</div>`);
     fiche.id = 'affs-fiche'; fiche.setAttribute('data-mode', mode); fiche.setAttribute('role', 'dialog'); fiche.setAttribute('aria-modal', 'true'); fiche.setAttribute('aria-labelledby', 'affs-fiche-t');
     fiche.addEventListener('click', e => {
       if(e.target === fiche || e.target.closest('.x')) return fermerFiche();
       const c = e.target.closest('[data-a]'); if(!c) return;
       const a = c.getAttribute('data-a');
       if(a === 'copier') copierLien();
-      else if(a === 'partager') partager();
-      else if(a === 'wa') dire('Ouverture de WhatsApp… Choisissez votre contact.');
-      else if(a === 'sn') dire('Ouverture de Snapchat…');
       else if(a === 'chrome') dire('Ouverture de Chrome… Si rien ne se passe, copiez le lien ci-dessous.');
       else if(a === 'ou') dire(haut ? 'Ce bouton est celui du navigateur : regardez en haut de l\'écran, là où pointe la flèche.' : 'Ce bouton est celui de Safari : regardez tout en bas de l\'écran, là où pointe la flèche.');
       else if(a === 'ou2') dire('Cette ligne apparaît après avoir touché Partager, dans la liste qui s\'ouvre.');
     });
     document.body.appendChild(fiche);
     fiche.querySelector('.x').focus();
-    // Chrome, Firefox, Edge sur iPhone : l'installation se fait dans ce navigateur (iOS 16.4 et plus) ou dans Safari. Le lien est copié tout de suite, pour Safari.
-    if(mode === 'safari') copier(lienPage()).then(ok => { if(ok && fiche) dire('Lien copié, au cas où vous passeriez par Safari.'); });
   }
   // Android : lien « intent » vers Chrome, avec l'adresse de la page en repli. Sur iPhone, aucun lien ne peut forcer Safari : on copie le lien.
   function lienNavig(){
