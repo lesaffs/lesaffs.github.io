@@ -13,10 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="app.js" defer></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="app.js" async></script>
+<style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:#ffffff;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
 *{box-sizing:border-box;min-width:0}
@@ -123,6 +121,34 @@ footer b{color:var(--ink)}
 .gate button:hover{filter:brightness(1.15)}
 .gate .err{color:#B42318;font-size:14px;min-height:20px;margin:10px 0 0}
 @media(max-width:600px){.top{padding:16px 16px 20px;flex-wrap:wrap;gap:10px 12px}.top img{height:40px}.top h1{font-size:24px}.top .date{order:3;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:7px 12px}.top .date b{display:inline;font-size:15px}.arr ul{columns:1}.stats{gap:8px}.stats div{padding:10px}.stats b{font-size:16px}.stats span{font-size:10px}.card h3{font-size:18px}}
+/* vitrine animée : les gammes en stock défilent en tête de page, après le code */
+#vit{position:relative;overflow:hidden;color:#fff;background:radial-gradient(58% 95% at 70% 40%,rgba(212,165,55,.30) 0,transparent 70%),linear-gradient(#0B0B0B,#141009);border-bottom:4px solid var(--gold)}
+#vit[hidden]{display:none}
+.v-in{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;height:420px}
+.v-tx{position:relative;z-index:2;transition:opacity .35s,transform .35s}
+.v-tx.off{opacity:0;transform:translateY(10px)}
+.v-tx .mk{color:var(--gold-l);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.v-tx .nm{font-size:clamp(26px,3.4vw,44px);font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:balance}
+.v-tx .sv{color:rgba(255,255,255,.78);font-size:15px;margin:0 0 18px;font-variant-numeric:tabular-nums}
+.v-tx button{min-height:46px;padding:0 22px;border:0;border-radius:12px;background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111;font:700 15px Poppins,system-ui,sans-serif;cursor:pointer;transition:filter .15s}
+.v-tx button:hover{filter:brightness(1.08)}
+.v-st{position:relative;height:100%;touch-action:pan-y}
+.v-st:before{content:"";position:absolute;left:50%;bottom:44px;width:min(560px,96%);height:46px;margin-left:calc(min(560px,96%)/-2);border-radius:50%;background:radial-gradient(closest-side,rgba(212,165,55,.55),transparent)}
+.v-it{position:absolute;left:50%;bottom:66px;height:300px;width:0;display:flex;justify-content:center;align-items:flex-end;opacity:0;transform:translateX(var(--x,0)) scale(.5);transform-origin:50% 100%;transition:transform .9s cubic-bezier(.22,.75,.2,1),opacity .9s;pointer-events:none}
+.v-it img{height:100%;width:auto;max-width:none;flex:none;border-radius:16px;border:1px solid rgba(243,210,122,.55);background:#fff;box-shadow:0 18px 34px rgba(0,0,0,.55)}
+.v-it.lg img{height:74%}
+.v-it.on{opacity:1;transform:none}
+.v-it.sd{opacity:.28;transform:translateX(var(--x)) scale(.58)}
+.v-it.on img{animation:v-fl 6s ease-in-out infinite}
+@keyframes v-fl{50%{transform:translateY(-8px)}}
+.v-ct{position:absolute;z-index:3;left:0;right:0;bottom:12px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:flex;align-items:center;gap:8px}
+.v-ct button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,210,122,.45);background:rgba(11,11,11,.55);color:#fff;font:600 17px/1 Poppins,system-ui,sans-serif;cursor:pointer}
+.v-ct i{flex:1;height:2px;background:rgba(255,255,255,.18)}
+.v-ct i:after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--gold);transition:width .6s}
+#vit :focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+@media(max-width:760px){.v-in{display:flex;flex-direction:column-reverse;justify-content:flex-end;height:478px;text-align:center}.v-st{width:100%;height:262px;flex:none}.v-it{height:210px;bottom:30px}.v-st:before{bottom:12px}.v-tx{width:100%}.v-tx .nm{font-size:25px;margin:2px 0 2px}.v-tx .sv{margin-bottom:12px;font-size:14px}}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.card{animation:v-up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}@keyframes v-up{from{opacity:.25;transform:translateY(26px)}to{opacity:1;transform:none}}}}
+@media(prefers-reduced-motion:reduce){.v-it,.v-tx,.v-ct i:after{transition:none}.v-it.on img{animation:none}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.card,.card .ph img,.news a{transition:none}}
 /* commande */
@@ -180,6 +206,8 @@ body.hascart footer{padding-bottom:90px}
   <button type="submit" id="go">Voir le stock</button>
   <p class="err" id="err" role="alert"></p>
 </form>
+<section id="vit" hidden aria-label="Nos gammes en stock"><div class="v-in"><div class="v-tx" id="vTx"></div><div class="v-st" id="vSt"></div></div>
+  <div class="v-ct"><button type="button" id="vPrev" aria-label="Gamme précédente">‹</button><button type="button" id="vPl" aria-label="Mettre en pause">❚❚</button><i id="vBar"></i><button type="button" id="vNext" aria-label="Gamme suivante">›</button></div></section>
 <div class="bar" id="bar" hidden><div class="in">
   <input id="q" class="search" type="search" placeholder="Rechercher une saveur (ex. Peach, Mint, Red Punch)" aria-label="Rechercher une saveur" autocomplete="off">
   <div class="chips" id="chips" role="group" aria-label="Filtrer par marque"></div>
@@ -456,7 +484,7 @@ let ENC = null, EXP = null, CODE = '';
 function lockIfExpired(){
   if(EXP && Date.now() > EXP && $('gate').hidden){
     try { localStorage.removeItem('affs-code'); } catch(e) {}
-    D = {gammes: []}; A = []; $('main').hidden = true; $('bar').hidden = true; $('gate').hidden = false;
+    D = {gammes: []}; A = []; $('main').hidden = true; $('bar').hidden = true; $('vit').hidden = true; $('gate').hidden = false;
     $('err').textContent = 'Ce code a expiré. Demandez le code du jour.';
   }
 }
@@ -474,7 +502,7 @@ async function actualiser(){
       ENC = enc; $('date').textContent = enc.date || '';
       for(const o of [CART, LOTS]) for(const k of Object.keys(o)) delete o[k];
       try { await unlock(c); if($('sheet').classList.contains('on')) updSheet(); scrollTo(0, y); }
-      catch(e) { cacher(); D = {gammes: []}; A = []; $('cart').classList.remove('on'); $('main').hidden = true; $('bar').hidden = true; $('stats').hidden = true; $('gate').hidden = false; $('err').textContent = 'Le code a changé. Demandez le nouveau code.'; }
+      catch(e) { cacher(); D = {gammes: []}; A = []; $('cart').classList.remove('on'); $('main').hidden = true; $('bar').hidden = true; $('vit').hidden = true; $('stats').hidden = true; $('gate').hidden = false; $('err').textContent = 'Le code a changé. Demandez le nouveau code.'; }
     }
   } catch(e) {}
   enCours = false;
@@ -482,6 +510,30 @@ async function actualiser(){
 setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
+let vOn = false;
+function vitrine(){
+  const L = D.gammes.filter(g => g.photo && allS(g).some(s => s.q > 0)), N = L.length;
+  $('vit').hidden = N < 2; if(N < 2 || vOn) return; vOn = true;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let cur = 0, play = !calm, timer = 0, wait = 0;
+  $('vSt').innerHTML = L.map(g => `<div class="v-it"><img data-v="${esc(g.photo)}" alt=""></div>`).join('');
+  const it = [...$('vSt').children];
+  it.forEach(e => e.firstChild.addEventListener('load', ev => { const m = ev.target; e.classList.toggle('lg', m.naturalWidth > m.naturalHeight * 1.15); }));
+  function text(){ const g = L[cur], n = new Set(allS(g).filter(s => s.q > 0).map(s => s.n)).size; $('vTx').innerHTML = `<div class="mk">${esc(g.marque || '')}</div><div class="nm">${esc(g.nom)}</div><p class="sv">${n} saveur${n > 1 ? 's' : ''} en stock</p><button type="button" data-vg="${esc(g.id)}">Voir les saveurs</button>`; }
+  function place(){
+    const w = $('vSt').clientWidth, gap = Math.min(w * .42, 290);
+    it.forEach((e, i) => { let o = (i - cur + N) % N; if(o > N / 2) o -= N; e.style.setProperty('--x', Math.sign(o) * gap * Math.min(Math.abs(o), 1.6) + 'px'); e.classList.toggle('on', o === 0); e.classList.toggle('sd', Math.abs(o) === 1 && N > 2);
+      if(Math.abs(o) < 3){ const m = e.firstChild; if(m.dataset.v){ m.src = m.dataset.v; m.removeAttribute('data-v'); } } });
+    $('vBar').style.setProperty('--p', (cur + 1) / N);
+  }
+  function go(i){ cur = (i + N) % N; place(); clearTimeout(wait); if(calm) return text(); $('vTx').classList.add('off'); wait = setTimeout(() => { text(); $('vTx').classList.remove('off'); }, 330); }
+  function run(){ clearInterval(timer); if(play) timer = setInterval(() => { if(document.hidden || $('vit').hidden || (matchMedia('(hover:hover)').matches && $('vit').matches(':hover')) || $('vTx').contains(document.activeElement) || $('vit').getBoundingClientRect().bottom < 60) return; go(cur + 1); }, 4500); $('vPl').textContent = play ? '❚❚' : '►'; $('vPl').setAttribute('aria-label', play ? 'Mettre en pause' : 'Relancer'); }
+  const hand = d => { go(cur + d); play = false; run(); };
+  $('vPrev').onclick = () => hand(-1); $('vNext').onclick = () => hand(1); $('vPl').onclick = () => { play = !play; run(); };
+  let x0 = null; $('vSt').addEventListener('pointerdown', e => { x0 = e.clientX; }); addEventListener('pointerup', e => { if(x0 === null) return; const d = e.clientX - x0; x0 = null; if(Math.abs(d) > 40) hand(d < 0 ? 1 : -1); }); addEventListener('pointercancel', () => { x0 = null; });
+  $('vTx').addEventListener('click', e => { const b = e.target.closest('[data-vg]'); if(!b) return; if(brand !== 'Toutes' || term){ brand = 'Toutes'; term = ''; $('q').value = ''; chips(); render(); } const c = document.getElementById(b.dataset.vg); if(c) c.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); });
+  addEventListener('resize', place);
+  text(); place(); run();
+}
 async function unlock(code){
   const c = code.trim().toUpperCase();
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
@@ -498,7 +550,7 @@ async function unlock(code){
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render(); restoreState();
+  chips(); arrivals(); render(); restoreState(); vitrine();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';

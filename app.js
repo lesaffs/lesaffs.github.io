@@ -289,7 +289,8 @@
   }
 
   function depart(){ if(navigator.onLine === false) horsLigne(); montrer(); signaler(); premiereOuverture(); }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', depart); else depart();
+  // Le bandeau s'affiche dès que la page a un corps, sans attendre les polices ni le reste (sur iPhone en réseau lent, il arrivait trop tard).
+  (function attendre(){ if(document.body) depart(); else requestAnimationFrame(attendre); })();
 
   window.AFFSApp = {etat, installer, installee, notif: {actif: PUSH_ACTIF, apercu: APERCU, possible: pushPossible, etat: etatNotif, activer, desactiver, autoriser: ecranAutoriser, secours: ecranSecours, mailPropose: () => !!lire(N_MAIL)}};
 })();

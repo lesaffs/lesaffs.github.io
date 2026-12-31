@@ -1,12 +1,12 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
   'index.html', 'carte.html', 'hors-ligne.html', 'app.js', 'manifest.webmanifest',
   'img/logo.png', 'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'polices/poppins-400.woff2', 'polices/poppins-500.woff2', 'polices/poppins-700.woff2'
+  'polices/poppins-400.woff2', 'polices/poppins-500.woff2', 'polices/poppins-600.woff2', 'polices/poppins-700.woff2'
 ];
 const BASE = new URL('./', self.location).pathname;
 const DELAI = 6000;
