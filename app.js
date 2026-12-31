@@ -177,7 +177,7 @@
   /* Mise à jour automatique : dès qu'une page du site change, l'application ouverte se recharge seule.
      Jamais pendant une saisie ou un devis ouvert : on attend alors que l'écran soit quitté. */
   let reg = null, empreintePage = null, aRecharger = false, dernier = Date.now();
-  const occupe = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) || !!document.querySelector('#sheet.on, .affs-fiche') || [...document.querySelectorAll('input[type=password]')].some(i => i.value); };
+  const occupe = () => { const a = document.activeElement, g = document.getElementById('gate'), c = document.getElementById('code'), go = document.getElementById('go'); if(g && !g.hidden && ((c && (c.value || a === c)) || (go && go.disabled))) return true; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) || !!document.querySelector('#sheet.on, .affs-fiche') || [...document.querySelectorAll('input[type=password]')].some(i => i.value); };
   function rafraichir(){
     aRecharger = true;
     if(occupe() && !document.hidden) return;

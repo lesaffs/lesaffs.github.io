@@ -1,7 +1,7 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = '20261231-1603';
+const VERSION = '20261231-1612';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
   'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'qr.js', 'manifest.webmanifest',
@@ -32,9 +32,9 @@ const vus = new Set();
 async function prevenirNouveaute(){
   if(!maj) return;
   const l = await self.clients.matchAll({type: 'window'});
+  // On prévient seulement : la page décide elle-même du moment où elle se recharge. Jamais de rechargement forcé,
+  // qui effaçait le code qu'un client était en train de taper.
   l.forEach(c => c.postMessage({affs: 'nouvelle-version'}));
-  await new Promise(r => setTimeout(r, 2500));
-  await Promise.all(l.filter(c => !vus.has(c.id)).map(c => c.navigate(c.url).catch(() => {})));
 }
 function prevenir(){
   panne = Date.now();
