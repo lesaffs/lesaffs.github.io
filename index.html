@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js"></script>
-<script src="app.js" async></script>
+<script src="comptes.js?v=20261231-0915"></script>
+<script src="app.js?v=20261231-0915" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:#ffffff;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -553,13 +553,16 @@ async function actualiser(){
 setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
+// Photos : version dans l'adresse, pour ne jamais revoir une ancienne image
+const VP='20261231-0915';
+const photoV = p => /^img\//.test(p) ? p.split('?')[0] + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
   const L = D.gammes.filter(g => g.photo && allS(g).some(s => s.q > 0)), N = L.length;
   $('vit').hidden = N < 2; if(N < 2 || vOn) return; vOn = true;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let cur = 0, play = !calm, timer = 0, wait = 0;
   const DET = ['alfakher-40k', 'alfakher-50k-hypermax-prime', 'jnr-lion-king-42k-legal'];   // gammes qui ont une photo du produit seul, détourée
-  $('vSt').innerHTML = L.map(g => DET.includes(g.id) ? `<div class="v-it dt"><img data-v="img/vitrine/${esc(g.id)}.webp" alt=""></div>` : `<div class="v-it"><img data-v="${esc(g.photo)}" alt=""></div>`).join('');
+  $('vSt').innerHTML = L.map(g => DET.includes(g.id) ? `<div class="v-it dt"><img data-v="img/vitrine/${esc(g.id)}.webp?v=${VP}" alt=""></div>` : `<div class="v-it"><img data-v="${esc(g.photo)}" alt=""></div>`).join('');
   const it = [...$('vSt').children];
   it.forEach(e => e.firstChild.addEventListener('load', ev => { const m = ev.target; e.classList.toggle('lg', !e.classList.contains('dt') && m.naturalWidth > m.naturalHeight * 1.15); }));
   function text(){ const g = L[cur], n = new Set(allS(g).filter(s => s.q > 0).map(s => s.n)).size; $('vTx').innerHTML = `<div class="mk">${esc(g.marque || '')}</div><div class="nm">${esc(g.nom)}</div><p class="sv">${n} saveur${n > 1 ? 's' : ''} en stock</p><button type="button" data-vg="${esc(g.id)}">Voir les saveurs</button>`; }
@@ -592,6 +595,7 @@ async function unlock(code, parCompte){
   EXP = o.exp || null; CODE = c;
   if(o.wa){ WA = String(o.wa).replace(/\D/g, ''); SNAP = o.snap || ''; $('sendSn').hidden = !SNAP; }
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
+  for(const g of [...D.gammes, ...A]) if(g.photo) g.photo = photoV(g.photo);
   // Client connecté à son compte : le code du stock reste en mémoire, il n'est pas gardé sur l'appareil.
   try { parCompte ? localStorage.removeItem('affs-code') : localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;

@@ -1,7 +1,7 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = 'v3';
+const VERSION = '20261231-0915';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
   'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'manifest.webmanifest',
@@ -10,7 +10,7 @@ const COQUILLE = [
 ];
 const BASE = new URL('./', self.location).pathname;
 const DELAI = 6000;
-let panne = 0;
+let panne = 0, maj = false;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
@@ -20,10 +20,22 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
+    .then(noms => { maj = noms.some(n => n.startsWith('affs-') && n !== CACHE); return noms; })
     .then(noms => Promise.all(noms.filter(n => n.startsWith('affs-') && n !== CACHE).map(n => caches.delete(n))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .then(() => { prevenirNouveaute(); }));   // sans attendre : la page rechargée a besoin d'un service worker déjà actif
 });
 
+// Nouvelle version en service : chaque page ouverte se recharge seule, au bon moment (voir app.js).
+// Une page trop ancienne pour répondre est rechargée d'ici.
+const vus = new Set();
+async function prevenirNouveaute(){
+  if(!maj) return;
+  const l = await self.clients.matchAll({type: 'window'});
+  l.forEach(c => c.postMessage({affs: 'nouvelle-version'}));
+  await new Promise(r => setTimeout(r, 2500));
+  await Promise.all(l.filter(c => !vus.has(c.id)).map(c => c.navigate(c.url).catch(() => {})));
+}
 function prevenir(){
   panne = Date.now();
   self.clients.matchAll({type: 'window'}).then(l => l.forEach(c => c.postMessage({affs: 'hors-ligne'})));
@@ -34,6 +46,7 @@ function retour(){
   self.clients.matchAll({type: 'window'}).then(l => l.forEach(c => c.postMessage({affs: 'en-ligne'})));
 }
 self.addEventListener('message', e => {
+  if(e.data && e.data.affs === 'vu' && e.source) vus.add(e.source.id);
   if(e.data && e.data.affs === 'etat' && e.source) e.source.postMessage({affs: Date.now() - panne < 20000 ? 'hors-ligne' : 'ok'});
 });
 
@@ -88,7 +101,7 @@ self.addEventListener('fetch', e => {
 
   // Images, icônes, script de l'application, manifest : réseau d'abord, cache en secours.
   if(/^(img|icons|polices)\//.test(chemin) || chemin === 'app.js' || chemin === 'comptes.js' || chemin === 'manifest.webmanifest'){
-    e.respondWith(reseauPuisCache(req, url.pathname).catch(() => Response.error()));
+    e.respondWith(reseauPuisCache(url.href, url.pathname, {cache: 'no-cache', credentials: 'same-origin'}).catch(() => Response.error()));
   }
 });
 

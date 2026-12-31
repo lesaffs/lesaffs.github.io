@@ -174,10 +174,35 @@
   addEventListener('offline', horsLigne);
   addEventListener('online', enLigne);
 
+  /* Mise à jour automatique : dès qu'une page du site change, l'application ouverte se recharge seule.
+     Jamais pendant une saisie ou un devis ouvert : on attend alors que l'écran soit quitté. */
+  let reg = null, empreintePage = null, aRecharger = false, dernier = Date.now();
+  const occupe = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) || !!document.querySelector('#sheet.on, .affs-fiche') || [...document.querySelectorAll('input[type=password]')].some(i => i.value); };
+  function rafraichir(){
+    aRecharger = true;
+    if(occupe() && !document.hidden) return;
+    try { const t = Number(sessionStorage.getItem('affs-maj')) || 0; if(Date.now() - t < 60000) return; sessionStorage.setItem('affs-maj', String(Date.now())); } catch(e) { return; }
+    location.reload();
+  }
+  async function verifier(){
+    if(aRecharger) return rafraichir();
+    if(navigator.onLine === false) return;
+    dernier = Date.now();
+    if(reg) reg.update().catch(() => {});
+    try {
+      const r = await fetch(location.pathname, {cache: 'no-store'}); if(!r.ok) return;
+      const t = await r.text(); if(!/LES AFFS/.test(t)) return;
+      if(empreintePage === null) empreintePage = t; else if(t !== empreintePage) rafraichir();
+    } catch(e) {}
+  }
+  addEventListener('load', () => setTimeout(verifier, 1500));
+  document.addEventListener('visibilitychange', () => { if(document.hidden ? aRecharger : Date.now() - dernier > 20000) verifier(); });
+  setInterval(() => { if(!document.hidden) verifier(); }, 300000);
+
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.addEventListener('message', e => { const m = e.data && e.data.affs; if(m === 'hors-ligne') horsLigne(); else if(m === 'en-ligne') enLigne(); });
+    navigator.serviceWorker.addEventListener('message', e => { const m = e.data && e.data.affs; if(m === 'hors-ligne') horsLigne(); else if(m === 'en-ligne') enLigne(); else if(m === 'nouvelle-version'){ try { e.source.postMessage({affs: 'vu'}); } catch(x) {} rafraichir(); } });
     const demander = () => { try { if(navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({affs: 'etat'}); } catch(e) {} };
-    navigator.serviceWorker.register('sw.js').then(demander).catch(() => {});
+    navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => { reg = r; demander(); }).catch(() => {});
     demander();
   }
 
