@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1500"></script>
-<script src="app.js?v=20261231-1500" async></script>
+<script src="comptes.js?v=20261231-1505"></script>
+<script src="app.js?v=20261231-1505" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -120,7 +120,7 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
     <h2>Connexion</h2>
     <p class="intro">Votre identifiant et votre mot de passe vous sont remis par votre interlocuteur LES AFFS.</p>
     <label for="id">Identifiant</label>
-    <input id="id" name="username" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16" placeholder="C-0042" required>
+    <input id="id" name="username" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Votre identifiant" required>
     <label for="mdp">Mot de passe</label>
     <div class="ch"><input id="mdp" name="password" type="password" autocomplete="current-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="mdp" aria-pressed="false">Afficher</button></div>
     <button class="btn or" id="entrerGo">Se connecter</button>
@@ -192,7 +192,7 @@ const VUES = ['vCharge', 'vAttente', 'vEntrer', 'vNeuf', 'vCompte'];
 const vue = v => { for(const x of VUES) $(x).hidden = x !== v; $('sortirH').hidden = v !== 'vCompte'; $('titre').textContent = v === 'vCompte' ? 'Mon compte' : 'Connexion'; document.title = 'LES AFFS – ' + $('titre').textContent; scrollTo(0, 0); };
 const dire = (id, t, info) => { const m = $(id); m.textContent = t || ''; m.classList.toggle('info', !!info); m.hidden = false; };
 const RESEAU = 'Le service ne répond pas. Vérifiez votre connexion et réessayez.';
-const REFUS = 'Identifiant ou mot de passe incorrect. Après 5 essais, l\'accès est bloqué 15 minutes.';
+const REFUS = 'Identifiant ou mot de passe incorrect. Recopiez-les tels que vous les avez reçus (majuscules ou minuscules, peu importe). Après 5 essais, l\'accès est bloqué 15 minutes.';
 let provisoire = {id: '', mdp: ''};   // gardé en mémoire le temps de choisir le nouveau mot de passe, jamais sur l'appareil
 
 document.addEventListener('click', e => {

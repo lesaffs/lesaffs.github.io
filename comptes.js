@@ -31,7 +31,11 @@ const COMPTES = (() => {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(mdp.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
     return hex(await crypto.subtle.deriveBits({name: 'PBKDF2', salt: deHex(sel), iterations: tours, hash: 'SHA-256'}, base, 256));
   }
-  const propre = id => String(id || '').trim().toUpperCase().replace(/\s+/g, '');
+  // Identifiant : majuscules ou minuscules, espaces et point final recopiés d'un message, peu importe.
+  const propre = id => String(id || '').normalize('NFKD').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  // Mot de passe de départ : 4 lettres et chiffres, toujours en majuscules. Tapé en minuscules, avec un espace ou le point du message : accepté.
+  // Un mot de passe choisi par le client fait 8 caractères au moins : il n'est jamais touché.
+  const depart = m => { const t = String(m == null ? '' : m).trim(); return /^[A-Za-z0-9]{4}[.,;:!]?$/.test(t) ? t.slice(0, 4).toUpperCase() : String(m == null ? '' : m); };
   async function sel(id){
     const s = await appel({cpt: 'sel', id});
     if(s.reseau) return s;
@@ -44,7 +48,7 @@ const COMPTES = (() => {
     if(!BON.test(id)) return {ok: false};
     const s = await sel(id);
     if(!s.ok) return s;
-    const r = await appel({cpt: 'entrer', id, preuve: await empreinte(mdp, s.sel, s.tours)});
+    const r = await appel({cpt: 'entrer', id, preuve: await empreinte(depart(mdp), s.sel, s.tours)});
     if(r.ok && r.jeton) garder(r);
     return r;
   }
@@ -54,7 +58,7 @@ const COMPTES = (() => {
     if(!BON.test(id)) return {ok: false};
     const s = await sel(id);
     if(!s.ok) return s;
-    const r = await appel({cpt: 'entrer', id, garder: 'oui', preuve: await empreinte(mdp, s.sel, s.tours)});
+    const r = await appel({cpt: 'entrer', id, garder: 'oui', preuve: await empreinte(depart(mdp), s.sel, s.tours)});
     if(r.ok && r.jeton) garder(r);
     return r;
   }
@@ -62,7 +66,7 @@ const COMPTES = (() => {
     id = propre(id);
     const s = await sel(id);
     if(!s.ok) return s;
-    const [preuve, nouvelle, temoin] = await Promise.all([empreinte(ancien, s.sel, s.tours), empreinte(nouveau, s.neuf, s.tours), empreinte(nouveau, s.sel, s.tours)]);
+    const [preuve, nouvelle, temoin] = await Promise.all([empreinte(depart(ancien), s.sel, s.tours), empreinte(nouveau, s.neuf, s.tours), empreinte(nouveau, s.sel, s.tours)]);
     const r = await appel({cpt: 'changer', id, preuve, nouvelle, temoin});
     if(r.ok && r.jeton) garder(r);
     return r;
