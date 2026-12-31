@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1530"></script>
-<script src="qr.js?v=20261231-1530"></script>
-<script src="app.js?v=20261231-1530" async></script>
+<script src="comptes.js?v=20261231-1545"></script>
+<script src="qr.js?v=20261231-1545"></script>
+<script src="app.js?v=20261231-1545" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -39,6 +39,8 @@ label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px;color:#f3ed
 .ch{position:relative}
 input{width:100%;min-height:54px;font:500 17px Poppins,system-ui,sans-serif;color:var(--ink);background:var(--ivory);border:2px solid transparent;border-radius:14px;padding:0 16px;outline:none}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,165,55,.25)}
+select{width:100%;min-height:54px;font:500 17px Poppins,system-ui,sans-serif;color:var(--ink);background:var(--ivory);border:2px solid transparent;border-radius:14px;padding:0 12px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ou{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
 .ch input{padding-right:92px}
 .voir{position:absolute;right:6px;top:6px;height:42px;font:600 13px Poppins,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:0 12px;cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font:700 17px Poppins,system-ui,sans-serif;border-radius:14px;border:2px solid var(--gold);cursor:pointer;text-decoration:none;padding:0 18px;text-align:center}
@@ -128,7 +130,28 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
     <button class="btn or" id="entrerGo">Se connecter</button>
     <p class="msg" id="entrerMsg" role="alert"></p>
     <p class="aide">Vous restez connecté sur cet appareil. Mot de passe oublié ? Demandez-en un nouveau à votre interlocuteur LES AFFS.</p>
+    <div class="ou"><p class="aide" style="margin:0 0 10px">Pas encore de compte ?</p><button class="btn no" type="button" id="versCreer">Créer mon compte</button></div>
     <a class="retour" href="index.html">← Retour au stock</a>
+  </form>
+
+  <!-- Création du compte par le client -->
+  <form id="vCreer" hidden autocomplete="on">
+    <h2>Créer mon compte</h2>
+    <p class="intro">Réservé aux clients LES AFFS : il faut le code d'accès remis par votre interlocuteur. Vous choisissez votre pseudo et votre mot de passe.</p>
+    <div id="kCodeB"><label for="kCode">Code d'accès</label><input id="kCode" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Le code reçu"></div>
+    <label for="kId">Pseudo <span style="font-weight:400;color:var(--mute)">(votre identifiant, 3 à 16 lettres ou chiffres)</span></label>
+    <input id="kId" name="username" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" required>
+    <label for="kNom">Nom affiché</label>
+    <input id="kNom" autocomplete="name" maxlength="40" required>
+    <div class="deux"><div><label for="kPays">Pays</label><select id="kPays" required><option value="">Choisir</option><option>Algérie</option><option>Maroc</option><option>Tunisie</option></select></div>
+    <div><label for="kCanal">Vous joindre par</label><select id="kCanal" required><option value="">Choisir</option><option>WhatsApp</option><option value="Snapchat">Snap</option></select></div></div>
+    <label for="kContact">Numéro WhatsApp ou pseudo Snap</label>
+    <input id="kContact" maxlength="40" autocorrect="off" spellcheck="false" required>
+    <label for="kMdp">Mot de passe <span style="font-weight:400;color:var(--mute)">(4 caractères au minimum)</span></label>
+    <div class="ch"><input id="kMdp" name="new-password" type="password" autocomplete="new-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="kMdp" aria-pressed="false">Afficher</button></div>
+    <button class="btn or" id="kGo" style="margin-top:20px">Créer mon compte</button>
+    <p class="msg" id="kMsg" role="alert"></p>
+    <a class="retour" href="#" id="versEntrer">← J'ai déjà un compte</a>
   </form>
 
   <!-- Première connexion : garder le mot de passe reçu, ou choisir le sien -->
@@ -159,6 +182,9 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
       <a class="mini" id="cCarte" href="carte.html"><div class="l1"><img src="icons/logo.png" alt=""><div class="ty"><b>LES AFFS</b><span>CARTE PRO</span></div><div class="no">N°<b id="cNo"></b></div></div><div class="n" id="cNomC"></div><div class="ex">Export · Algérie · Maroc · Tunisie</div><span class="ou">Ouvrir ›</span></a>
     </section>
 
+    <section class="bl" id="clubNeuf" hidden><h3>Ma carte Club VIP</h3>
+      <div class="pan"><p class="vide" style="margin-bottom:12px">Votre carte de fidélité LES AFFS, sur votre téléphone : chaque commande compte.</p><button class="btn or" type="button" id="clubGo">Créer ma carte Club VIP</button><p class="msg" id="clubMsg" role="alert"></p></div>
+    </section>
     <section class="bl" id="clubBl" hidden><h3>Ma carte <span id="clubP">Club VIP</span></h3>
       <div class="pan"><p class="clubN">N° <b id="clubNo"></b><span id="clubNiv"></span></p><p class="clubC"><b id="clubNb"></b> <span id="clubU"></span></p><p class="vide" id="clubS"></p><div class="clubQ" id="clubQ" aria-label="QR de votre carte"></div><p class="vide clubL">À présenter à votre interlocuteur LES AFFS : il scanne ce code pour ajouter votre commande. Le QR contient le numéro de la carte, rien d'autre.</p></div>
     </section>
@@ -190,7 +216,7 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VUES = ['vCharge', 'vAttente', 'vEntrer', 'vNeuf', 'vCompte'];
+const VUES = ['vCharge', 'vAttente', 'vEntrer', 'vCreer', 'vNeuf', 'vCompte'];
 const vue = v => { for(const x of VUES) $(x).hidden = x !== v; $('sortirH').hidden = v !== 'vCompte'; $('titre').textContent = v === 'vCompte' ? 'Mon compte' : 'Connexion'; document.title = 'LES AFFS – ' + $('titre').textContent; scrollTo(0, 0); };
 const dire = (id, t, info) => { const m = $(id); m.textContent = t || ''; m.classList.toggle('info', !!info); m.hidden = false; };
 const RESEAU = 'Le service ne répond pas. Vérifiez votre connexion et réessayez.';
@@ -211,17 +237,50 @@ function montrer(c, info, sans){
   $('cInfo').hidden = !info; if(info) dire('cInfo', info, true);
   vue('vCompte'); if(!sans) commandes();
 }
+// Carte Club VIP : affichée si elle existe, sinon le bouton pour la créer.
+function club(K){
+  $('clubBl').hidden = !K; $('clubNeuf').hidden = !!K;
+  if(K){ const n = Number(K.n) || 0; $('clubP').textContent = K.programme || 'Club VIP'; $('clubNo').textContent = K.no; try { $('clubQ').innerHTML = /^AF[A-Z0-9]{6}$/.test(K.no) && window.AFFSQR ? AFFSQR.svg('https://lesaffs.github.io/s.html#' + K.no) : ''; } catch(e) { $('clubQ').innerHTML = ''; } $('clubQ').hidden = !$('clubQ').innerHTML; $('clubNiv').textContent = K.niveau ? 'Niveau ' + K.niveau : ''; $('clubNb').textContent = n; $('clubU').textContent = 'commande' + (n > 1 ? 's' : '') + ' sur votre carte'; $('clubS').textContent = K.dans > 0 && K.quoi ? 'Encore ' + Number(K.dans) + ' commande' + (K.dans > 1 ? 's' : '') + ' : ' + K.quoi.charAt(0).toLowerCase() + K.quoi.slice(1) + '.' : ''; }
+}
+$('clubGo').addEventListener('click', async () => {
+  dire('clubMsg', ''); occupe($('clubGo'), 'Création…');
+  const r = await COMPTES.carte();
+  occupe($('clubGo'));
+  if(r.reseau) return dire('clubMsg', RESEAU);
+  if(!r.ok) return dehors();
+  if(r.club && r.club.no){ const c = COMPTES.lire(); club(r.club); } else dire('clubMsg', 'La carte n\'a pas pu être créée. Réessayez dans un instant.');
+});
+// Création du compte par le client lui-même.
+const codeGarde = () => { try { const s = JSON.parse(localStorage.getItem('affs-code') || 'null'); return s && s.code && !(s.exp && Date.now() > s.exp) ? String(s.code) : ''; } catch(e) { return ''; } };
+$('versCreer').addEventListener('click', () => { dire('kMsg', ''); $('kCodeB').hidden = !!codeGarde(); vue('vCreer'); ($('kCodeB').hidden ? $('kId') : $('kCode')).focus(); });
+$('versEntrer').addEventListener('click', e => { e.preventDefault(); vue('vEntrer'); });
+$('vCreer').addEventListener('submit', async e => {
+  e.preventDefault(); dire('kMsg', '');
+  const v = i => $(i).value.trim(), id = COMPTES.propre($('kId').value), mdp = $('kMdp').value, code = codeGarde() || v('kCode');
+  if(!code) return dire('kMsg', 'Saisissez le code d\'accès remis par votre interlocuteur LES AFFS.');
+  if(!COMPTES.BON.test(id)) return dire('kMsg', 'Pseudo : 3 à 16 lettres ou chiffres, sans espace.');
+  if(!v('kNom') || !v('kPays') || !v('kCanal') || !v('kContact')) return dire('kMsg', 'Remplissez toutes les cases.');
+  if(mdp.trim().length < 4) return dire('kMsg', 'Mot de passe : 4 caractères au minimum.');
+  occupe($('kGo'), 'Création…');
+  const r = await COMPTES.creer({id, nom: v('kNom'), pays: v('kPays'), canal: v('kCanal'), contact: v('kContact'), code, mdp});
+  occupe($('kGo'));
+  if(r.reseau) return dire('kMsg', RESEAU);
+  if(r.ok && r.jeton){ $('kMdp').value = ''; return montrer(r, 'Compte créé. Vous restez connecté sur cet appareil.'); }
+  if(r.raison === 'pris') return dire('kMsg', 'Ce pseudo existe déjà. Choisissez-en un autre, ou demandez votre accès à votre interlocuteur LES AFFS.');
+  if(r.raison === 'code'){ $('kCodeB').hidden = false; try { localStorage.removeItem('affs-code'); } catch(x) {} return dire('kMsg', 'Code d\'accès incorrect ou expiré. Demandez-le à votre interlocuteur LES AFFS.'); }
+  if(r.raison === 'plein') return dire('kMsg', 'Trop de créations en ce moment. Réessayez dans une heure.');
+  dire('kMsg', 'Le compte n\'a pas pu être créé. Vérifiez les cases et réessayez.');
+});
 async function commandes(){
   const r = await COMPTES.commandes();
   if(r.reseau){ $('cmds').innerHTML = '<p class="vide">Vos commandes n\'ont pas pu être chargées. <a href="" style="color:var(--gold-l)">Réessayer</a></p>'; return; }
   if(!r.ok) return dehors();
-  const K = r.club && r.club.no ? r.club : null; $('clubBl').hidden = !K;
-  if(K){ const n = Number(K.n) || 0; $('clubP').textContent = K.programme || 'Club VIP'; $('clubNo').textContent = K.no; try { $('clubQ').innerHTML = /^AF[A-Z0-9]{6}$/.test(K.no) && window.AFFSQR ? AFFSQR.svg('https://lesaffs.github.io/s.html#' + K.no) : ''; } catch(e) { $('clubQ').innerHTML = ''; } $('clubQ').hidden = !$('clubQ').innerHTML; $('clubNiv').textContent = K.niveau ? 'Niveau ' + K.niveau : ''; $('clubNb').textContent = n; $('clubU').textContent = 'commande' + (n > 1 ? 's' : '') + ' sur votre carte'; $('clubS').textContent = K.dans > 0 && K.quoi ? 'Encore ' + Number(K.dans) + ' commande' + (K.dans > 1 ? 's' : '') + ' : ' + K.quoi.charAt(0).toLowerCase() + K.quoi.slice(1) + '.' : ''; }
+  club(r.club && r.club.no ? r.club : null);
   const L = r.commandes || [];
   $('cmdN').textContent = L.length ? L.length + ' commande' + (L.length > 1 ? 's' : '') : '';
   $('cmds').innerHTML = L.length ? L.map(c => {
     const k = c.statut === 'validée' ? 'oui' : c.statut === 'refusée' ? 'non' : '';
-    return `<details class="cmd"><summary><span class="ref">${esc(c.ref || 'Commande')}</span><span class="st ${k}">${esc(c.statut.charAt(0).toUpperCase() + c.statut.slice(1))}</span><span class="dt">${esc(c.date)} · ${Number(c.boites)} boîte${c.boites > 1 ? 's' : ''}${Number(c.montant) > 0 ? ' · ' + Number(c.montant).toLocaleString('fr-FR') + ' €' : ''} · détail</span></summary><ul>${(c.detail || []).map(d => { const i = d.indexOf(' : '); return `<li><b>${esc(i > 0 ? d.slice(0, i) : d)}</b>${i > 0 ? '<br>' + esc(d.slice(i + 3)) : ''}</li>`; }).join('')}</ul></details>`;
+    return `<details class="cmd"><summary><span class="ref">${esc(c.ref || 'Commande')}</span><span class="st ${k}">${esc(c.statut.charAt(0).toUpperCase() + c.statut.slice(1))}</span><span class="dt">${esc(c.date)} · ${Number(c.boites)} boîte${c.boites > 1 ? 's' : ''} · détail</span></summary><ul>${(c.detail || []).map(d => { const i = d.indexOf(' : '); return `<li><b>${esc(i > 0 ? d.slice(0, i) : d)}</b>${i > 0 ? '<br>' + esc(d.slice(i + 3)) : ''}</li>`; }).join('')}</ul></details>`;
   }).join('') : '<p class="vide">Aucune commande pour le moment. Vos commandes envoyées depuis le stock apparaîtront ici.</p>';
 }
 // Session refusée par le service : compte coupé, mot de passe remis à neuf, ou plus de 30 jours sans ouvrir.

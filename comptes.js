@@ -62,6 +62,18 @@ const COMPTES = (() => {
     if(r.ok && r.jeton) garder(r);
     return r;
   }
+  // Le client crée lui-même son compte : il faut le code d'accès. Le mot de passe est broyé ici, comme pour la connexion.
+  async function creer(f){
+    const id = propre(f.id);
+    if(!BON.test(id)) return {ok: false, raison: 'champs'};
+    const s = await sel(id);
+    if(!s.ok) return s;
+    const r = await appel({cpt: 'creer', id, nom: f.nom, pays: f.pays, canal: f.canal, contact: f.contact, code: f.code, preuve: await empreinte(depart(f.mdp), s.sel, s.tours)});
+    if(r.ok && r.jeton) garder(r);
+    return r;
+  }
+  // Carte Club VIP : créée une fois, par le client, depuis son compte.
+  async function carte(){ const o = lire(); return o ? appel({cpt: 'carte', jeton: o.jeton}) : {ok: false}; }
   async function changer(id, ancien, nouveau){
     id = propre(id);
     const s = await sel(id);
@@ -88,5 +100,5 @@ const COMPTES = (() => {
     catch(e) { return {ok: false, code: true}; }
     finally { clearTimeout(m); }
   }
-  return {SERVICE, MIN, BON, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
+  return {SERVICE, MIN, BON, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
 })();
