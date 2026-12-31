@@ -1,11 +1,11 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = '20261231-2305';
+const VERSION = '20261231-2315';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
   'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'qr.js', 'manifest.webmanifest',
-  'img/logo.png', 'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'img/logo.png', 'icons/logo.png', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/apple-touch-icon-v2.png',
   'polices/poppins-400.woff2', 'polices/poppins-500.woff2', 'polices/poppins-600.woff2', 'polices/poppins-700.woff2'
 ];
 const BASE = new URL('./', self.location).pathname;
@@ -133,8 +133,8 @@ async function texteDuPush(){
 self.addEventListener('push', e => {
   e.waitUntil(texteDuPush().then(d => self.registration.showNotification(String(d.titre || REPLI.titre).slice(0, 60), {
     body: String(d.texte || '').slice(0, 180),
-    icon: 'icons/icon-192.png',
-    badge: 'icons/icon-192.png',
+    icon: 'icons/icon-192-v2.png',
+    badge: 'icons/icon-192-v2.png',
     tag: String(d.id || REPLI.id),
     data: {url: pageDuSite(d.url)}
   })));

@@ -98,7 +98,7 @@
     if(e === 'installee' || e === 'aucun' || reporte() || document.documentElement.hasAttribute('data-affs-sans-bandeau')){ if(bandeau) bandeau.hidden = true; return; }
     style();
     if(!bandeau){
-      bandeau = el('div', 'affs-app', '<img src="icons/icon-192.png" alt="" width="44" height="44"><div class="tx"><b></b><span></span></div><button type="button" class="go"></button><button type="button" class="x" aria-label="Fermer">×</button>');
+      bandeau = el('div', 'affs-app', '<img src="icons/icon-192-v2.png" alt="" width="44" height="44"><div class="tx"><b></b><span></span></div><button type="button" class="go"></button><button type="button" class="x" aria-label="Fermer">×</button>');
       bandeau.setAttribute('role', 'region'); bandeau.setAttribute('aria-label', "Installer l'application LES AFFS"); bandeau.id = 'affs-app';
       bandeau.querySelector('.go').addEventListener('click', installer);
       bandeau.querySelector('.x').addEventListener('click', () => { try { localStorage.setItem(CLE, String(Date.now())); } catch(e) {} bandeau.hidden = true; });
