@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1313"></script>
-<script src="app.js?v=20261231-1313" async></script>
+<script src="comptes.js?v=20261231-1445"></script>
+<script src="app.js?v=20261231-1445" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -127,17 +127,19 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
     <a class="retour" href="index.html">← Retour au stock</a>
   </form>
 
-  <!-- Première connexion : nouveau mot de passe obligatoire -->
+  <!-- Première connexion : garder le mot de passe reçu, ou choisir le sien -->
   <form id="vNeuf" hidden autocomplete="on">
-    <h2>Choisissez votre mot de passe</h2>
-    <p class="intro">Le mot de passe reçu était provisoire. Choisissez le vôtre : vous serez le seul à le connaître, personne chez LES AFFS ne peut le lire.</p>
+    <h2>Votre mot de passe</h2>
+    <p class="intro">Vous pouvez garder le mot de passe reçu, ou choisir le vôtre : vous serez alors le seul à le connaître, personne chez LES AFFS ne peut le lire.</p>
+    <button class="btn or" type="button" id="neufGarder">Garder le mot de passe reçu</button>
+    <p class="intro" style="margin-top:18px">Ou choisissez le vôtre :</p>
     <input name="username" autocomplete="username" id="neufId" readonly hidden>
     <label for="n1">Nouveau mot de passe</label>
     <div class="ch"><input id="n1" name="new-password" type="password" autocomplete="new-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="n1" aria-pressed="false">Afficher</button></div>
     <ul class="regle"><li id="r8">8 caractères au minimum</li><li id="rD">Différent du mot de passe provisoire</li></ul>
     <label for="n2">Retapez-le</label>
     <div class="ch"><input id="n2" name="new-password-2" type="password" autocomplete="new-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="n2" aria-pressed="false">Afficher</button></div>
-    <button class="btn or" id="neufGo">Enregistrer et entrer</button>
+    <button class="btn no" id="neufGo">Enregistrer et entrer</button>
     <p class="msg" id="neufMsg" role="alert"></p>
   </form>
 
@@ -209,7 +211,7 @@ async function commandes(){
   $('cmdN').textContent = L.length ? L.length + ' commande' + (L.length > 1 ? 's' : '') : '';
   $('cmds').innerHTML = L.length ? L.map(c => {
     const k = c.statut === 'validée' ? 'oui' : c.statut === 'refusée' ? 'non' : '';
-    return `<details class="cmd"><summary><span class="ref">${esc(c.ref || 'Commande')}</span><span class="st ${k}">${esc(c.statut.charAt(0).toUpperCase() + c.statut.slice(1))}</span><span class="dt">${esc(c.date)} · ${Number(c.boites)} boîte${c.boites > 1 ? 's' : ''} · détail</span></summary><ul>${(c.detail || []).map(d => { const i = d.indexOf(' : '); return `<li><b>${esc(i > 0 ? d.slice(0, i) : d)}</b>${i > 0 ? '<br>' + esc(d.slice(i + 3)) : ''}</li>`; }).join('')}</ul></details>`;
+    return `<details class="cmd"><summary><span class="ref">${esc(c.ref || 'Commande')}</span><span class="st ${k}">${esc(c.statut.charAt(0).toUpperCase() + c.statut.slice(1))}</span><span class="dt">${esc(c.date)} · ${Number(c.boites)} boîte${c.boites > 1 ? 's' : ''}${Number(c.montant) > 0 ? ' · ' + Number(c.montant).toLocaleString('fr-FR') + ' €' : ''} · détail</span></summary><ul>${(c.detail || []).map(d => { const i = d.indexOf(' : '); return `<li><b>${esc(i > 0 ? d.slice(0, i) : d)}</b>${i > 0 ? '<br>' + esc(d.slice(i + 3)) : ''}</li>`; }).join('')}</ul></details>`;
   }).join('') : '<p class="vide">Aucune commande pour le moment. Vos commandes envoyées depuis le stock apparaîtront ici.</p>';
 }
 // Session refusée par le service : compte coupé, mot de passe remis à neuf, ou plus de 30 jours sans ouvrir.
@@ -226,6 +228,16 @@ $('vEntrer').addEventListener('submit', async e => {
   if(!r.ok) return dire('entrerMsg', REFUS);
   $('mdp').value = '';
   if(r.provisoire){ provisoire = {id, mdp}; $('neufId').value = id; vue('vNeuf'); $('n1').focus(); return; }
+  montrer(r);
+});
+$('neufGarder').addEventListener('click', async () => {
+  dire('neufMsg', '');
+  occupe($('neufGarder'), 'Connexion…');
+  const r = await COMPTES.garderMdp(provisoire.id, provisoire.mdp);
+  occupe($('neufGarder'));
+  if(r.reseau) return dire('neufMsg', RESEAU);
+  if(!r.ok || !r.jeton){ provisoire = {id: '', mdp: ''}; vue('vEntrer'); return dire('entrerMsg', 'Le mot de passe reçu n\'est plus valable. Reconnectez-vous ou demandez-en un nouveau.'); }
+  provisoire = {id: '', mdp: ''}; $('n1').value = $('n2').value = '';
   montrer(r);
 });
 const regles = () => { const v = $('n1').value; $('r8').classList.toggle('ok', v.length >= COMPTES.MIN); $('rD').classList.toggle('ok', !!v && v !== provisoire.mdp); };

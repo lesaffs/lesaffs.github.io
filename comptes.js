@@ -48,6 +48,16 @@ const COMPTES = (() => {
     if(r.ok && r.jeton) garder(r);
     return r;
   }
+  // Première connexion : le client garde le mot de passe reçu, sans en choisir un autre.
+  async function garderMdp(id, mdp){
+    id = propre(id);
+    if(!BON.test(id)) return {ok: false};
+    const s = await sel(id);
+    if(!s.ok) return s;
+    const r = await appel({cpt: 'entrer', id, garder: 'oui', preuve: await empreinte(mdp, s.sel, s.tours)});
+    if(r.ok && r.jeton) garder(r);
+    return r;
+  }
   async function changer(id, ancien, nouveau){
     id = propre(id);
     const s = await sel(id);
@@ -74,5 +84,5 @@ const COMPTES = (() => {
     catch(e) { return {ok: false, code: true}; }
     finally { clearTimeout(m); }
   }
-  return {MIN, BON, lire, jeton, propre, entrer, changer, session, commandes, sortir, oublier, etat};
+  return {MIN, BON, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
 })();
