@@ -88,5 +88,5 @@ const COMPTES = (() => {
     catch(e) { return {ok: false, code: true}; }
     finally { clearTimeout(m); }
   }
-  return {MIN, BON, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
+  return {SERVICE, MIN, BON, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
 })();

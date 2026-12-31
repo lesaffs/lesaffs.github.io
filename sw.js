@@ -1,10 +1,10 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = '20261231-1520';
+const VERSION = '20261231-1530';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
-  'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'manifest.webmanifest',
+  'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'qr.js', 'manifest.webmanifest',
   'img/logo.png', 'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'polices/poppins-400.woff2', 'polices/poppins-500.woff2', 'polices/poppins-600.woff2', 'polices/poppins-700.woff2'
 ];
@@ -100,7 +100,7 @@ self.addEventListener('fetch', e => {
   }
 
   // Images, icônes, script de l'application, manifest : réseau d'abord, cache en secours.
-  if(/^(img|icons|polices)\//.test(chemin) || chemin === 'app.js' || chemin === 'comptes.js' || chemin === 'manifest.webmanifest'){
+  if(/^(img|icons|polices)\//.test(chemin) || chemin === 'app.js' || chemin === 'comptes.js' || chemin === 'qr.js' || chemin === 'manifest.webmanifest'){
     e.respondWith(reseauPuisCache(url.href, url.pathname, {cache: 'no-cache', credentials: 'same-origin'}).catch(() => Response.error()));
   }
 });
