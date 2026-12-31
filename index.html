@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="comptes.js"></script>
 <script src="app.js" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
@@ -120,6 +121,8 @@ footer b{color:var(--ink)}
 .gate button{margin-top:12px;width:100%;min-height:50px;font:700 16px Poppins,sans-serif;background:var(--hero);color:var(--gold-l);border:0;border-radius:14px;cursor:pointer;transition:filter .15s}
 .gate button:hover{filter:brightness(1.15)}
 .gate .err{color:#B42318;font-size:14px;min-height:20px;margin:10px 0 0}
+.gate .cpt{display:flex;align-items:center;justify-content:center;margin-top:10px;min-height:50px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111;font:700 16px Poppins,sans-serif;text-decoration:none}
+.gate .cpt[hidden]{display:none}
 @media(max-width:600px){.top{padding:16px 16px 20px;flex-wrap:wrap;gap:10px 12px}.top img{height:40px}.top h1{font-size:24px}.top .date{order:3;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:7px 12px}.top .date b{display:inline;font-size:15px}.arr ul{columns:1}.stats{gap:8px}.stats div{padding:10px}.stats b{font-size:16px}.stats span{font-size:10px}.card h3{font-size:18px}}
 /* vitrine animée : les gammes en stock défilent en tête de page, après le code */
 #vit{position:relative;overflow:hidden;color:#fff;background:radial-gradient(58% 95% at 70% 40%,rgba(212,165,55,.30) 0,transparent 70%),linear-gradient(#0B0B0B,#141009);border-bottom:4px solid var(--gold)}
@@ -184,6 +187,10 @@ footer b{color:var(--ink)}
 .sheet .acts button,.sheet .acts a{min-height:48px;display:flex;align-items:center;justify-content:center;font:700 16px Poppins,sans-serif;border-radius:12px;border:0;cursor:pointer;text-decoration:none}
 .wa{background:#1f9d55;color:#fff}.sn{background:#fffc00;color:#111}.cl{background:transparent;color:var(--mute)!important;border:1px solid var(--line)!important}
 .sheet .note{font-size:12px;color:var(--mute);margin:8px 0 0}
+.sheet .acts .or{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111;min-height:54px;font-size:17px;box-shadow:0 6px 18px rgba(212,165,55,.3)}
+.sheet .acts .or:disabled{opacity:.6;cursor:progress}
+.sheet .acts .apres{margin:0 0 6px;text-align:center;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink)}
+.sheet .acts [hidden]{display:none}
 body.hascart footer{padding-bottom:90px}
 .export{background:#d4a537;color:#111;text-align:center;font-weight:700;font-size:16px;line-height:1.35;padding:11px 16px}
 .export small{display:block;font-weight:500;font-size:13px}
@@ -198,7 +205,7 @@ body.hascart footer{padding-bottom:90px}
 </header>
 <div class="export">Export uniquement · EX1 obligatoire<small>Algérie, Maroc, Tunisie. Réservé aux professionnels.</small></div>
 <a class="promo" id="promo" href="pro.html" hidden><span>Promos jusqu'au 3 janvier 23 h 59</span><b id="promoR"></b></a>
-<p class="lead">Quantités indicatives du jour, en boîtes, par gamme. Mise à jour quotidienne. <a href="pro.html" style="color:#f3d27a;font-weight:600;white-space:nowrap;border:1px solid #9a7418;border-radius:999px;padding:2px 12px;text-decoration:none;margin-left:6px">Espace pro</a><a href="carte.html" style="color:#f3d27a;font-weight:600;white-space:nowrap;border:1px solid #9a7418;border-radius:999px;padding:2px 12px;text-decoration:none;margin-left:6px">Carte pro</a></p>
+<p class="lead">Quantités indicatives du jour, en boîtes, par gamme. Mise à jour quotidienne. <a href="pro.html" style="color:#f3d27a;font-weight:600;white-space:nowrap;border:1px solid #9a7418;border-radius:999px;padding:2px 12px;text-decoration:none;margin-left:6px">Espace pro</a><a id="cptLien" href="compte.html" style="color:#111;background:#f3d27a;font-weight:700;white-space:nowrap;border:1px solid #f3d27a;border-radius:999px;padding:2px 14px;text-decoration:none;margin-left:6px">Connexion</a></p>
 <div class="stats" id="stats" hidden></div>
 <form class="gate" id="gate" autocomplete="off">
   <h2>Accès clients</h2>
@@ -206,6 +213,7 @@ body.hascart footer{padding-bottom:90px}
   <input id="code" inputmode="text" placeholder="VOTRE CODE" aria-label="Code d'accès" required>
   <button type="submit" id="go">Voir le stock</button>
   <p class="err" id="err" role="alert"></p>
+  <a id="cptGate" class="cpt" href="compte.html">Connexion à mon compte</a>
 </form>
 <section id="vit" hidden aria-label="Nos gammes en stock"><div class="v-in"><div class="v-tx" id="vTx"></div><div class="v-st" id="vSt"></div></div>
   <div class="v-ct"><button type="button" id="vPrev" aria-label="Gamme précédente">‹</button><button type="button" id="vPl" aria-label="Mettre en pause">❚❚</button><i id="vBar"></i><button type="button" id="vNext" aria-label="Gamme suivante">›</button></div></section>
@@ -235,9 +243,9 @@ body.hascart footer{padding-bottom:90px}
   Stock indicatif, sous réserve de disponibilité au moment de la commande. Ne pas diffuser.</p>
   <p>Pour toute demande, contactez votre interlocuteur LES AFFS.</p>
 </footer>
-<div class="cart" id="cart"><div class="in"><div class="t" id="cartT"></div><button type="button" id="cartGo">Mon devis</button></div></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ma demande de devis"><div class="box">
-  <h3>Ma demande de devis</h3><div class="ref" id="ref"></div>
+<div class="cart" id="cart"><div class="in"><div class="t" id="cartT"></div><button type="button" id="cartGo">Ma commande</button></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ma commande"><div class="box">
+  <h3>Ma commande</h3><div class="ref" id="ref"></div>
   <pre id="recap"></pre>
   <label for="who" style="font-size:14px;font-weight:600">Votre nom (obligatoire)</label>
   <input id="who" autocomplete="nickname" placeholder="Écrivez votre nom">
@@ -245,20 +253,23 @@ body.hascart footer{padding-bottom:90px}
   <select id="dest" style="width:100%;padding:10px;font-size:16px;border-radius:10px"><option value="">Choisir le pays</option><option>Algérie</option><option>Maroc</option><option>Tunisie</option></select>
   <p style="font-size:12px;margin:6px 0 0">Export uniquement. Marchandise remise au transitaire ou au port avec preuve d'export (EX1).</p>
   <div class="acts">
-    <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
+    <p class="apres" style="margin:0 0 2px;font-size:15px">Envoyer ma commande</p>
+    <button class="wa" type="button" id="sendGo">Envoyer sur WhatsApp</button>
     <button class="sn" type="button" id="sendSn">Envoyer sur Snapchat</button>
+    <p class="apres">Vous recevez la confirmation et le prix final avant toute validation.</p>
     <button class="cl" type="button" id="sheetX">Continuer mes choix</button>
   </div>
-  <p class="note">Ceci est une demande de devis, pas une commande ferme. Votre interlocuteur LES AFFS vous confirme la disponibilité et le prix. Minimum 10 boîtes par référence (20 boîtes pour les références en boîtes de 5 pièces). À partir de 20 boîtes au total, vous pouvez compléter avec d'autres références en plus petite quantité.</p>
+  <p class="note">Minimum 10 boîtes par référence (20 boîtes pour les références en boîtes de 5 pièces). À partir de 20 boîtes au total, vous pouvez compléter avec d'autres références en plus petite quantité.</p>
 </div></div>
 <div class="sheet" id="merci" role="dialog" aria-modal="true" aria-labelledby="merciT"><div class="box">
   <div class="ok" aria-hidden="true">✓</div>
-  <h3 id="merciT">Bien reçu, on vous confirme votre commande très vite.</h3><div class="ref" id="merciRef"></div>
-  <p class="rap">Pas encore envoyé le message <span id="merciCanal">WhatsApp</span> ? Pensez à l'envoyer pour que nous puissions vous répondre.</p>
+  <h3 id="merciT">Commande envoyée</h3><div class="ref" id="merciRef"></div>
+  <p class="rap" id="merciP">Vous recevez la confirmation et le prix final avant toute validation.</p>
   <div class="acts">
-    <button class="wa" type="button" id="merciGo">Envoyer le message</button>
-    <button class="cl" type="button" id="merciNew">Nouvelle demande</button>
-    <button class="cl" type="button" id="merciMod">Modifier mon devis</button>
+    <a class="or" id="merciCpt" href="compte.html" hidden>Voir mes commandes</a>
+    <button class="wa" type="button" id="merciWa">Rouvrir WhatsApp</button>
+    <button class="cl" type="button" id="merciNew">Nouvelle commande</button>
+    <button class="cl" type="button" id="merciMod">Modifier ma commande</button>
   </div>
 </div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie"><button class="x" type="button" aria-label="Fermer">×</button><img id="lbimg" alt=""></div>
@@ -274,7 +285,7 @@ const $ = id => document.getElementById(id);
 let WA = '33745273977';
 let SNAP = 'snow69213';
 const MIN = 10;
-// Réception des demandes de devis
+// Réception des commandes (la caisse). Les comptes clients ont leur propre adresse, dans comptes.js.
 const ENVOI = 'https://script.google.com/macros/s/AKfycbwZGhQS9cQvj5X7yG8wwtq_La8qNybaKpKVn4Ky4Cjy0ZXMHaOH954P6qBUUj2FzNbF/exec';
 const MOI = '33745273977';
 // Une demande envoyée il y a plus de 30 minutes : la suivante prend un nouveau numéro
@@ -285,26 +296,31 @@ let attente = [], minuteur = 0;
 const envoisEnVol = {};
 function lireAttente(){ try { attente = JSON.parse(localStorage.getItem('affs-attente') || '[]'); } catch(e) {} if(!Array.isArray(attente)) attente = []; return attente = attente.filter(x => x && x.te && Date.now() - x.te < 1728e5 && x.n < 40); }
 function garderAttente(l){ attente = l.slice(-5); try { attente.length ? localStorage.setItem('affs-attente', JSON.stringify(attente)) : localStorage.removeItem('affs-attente'); } catch(e) {} }
-function relancer(ref, rate){
+function relancer(ref, rate, fait){
   for(const x of lireAttente()){
     if((ref && x.ref !== ref) || envoisEnVol[x.te]) continue;
     envoisEnVol[x.te] = 1;
     const stop = new AbortController(), m = setTimeout(() => stop.abort(), 45000);
     fetch(ENVOI, {method: 'POST', keepalive: true, signal: stop.signal, body: x.body}).then(r => r.text()).then(t => ['ok', 'deja', 'traitee', 'non'].includes(t.trim()), () => { if(rate) rate(); return false; }).then(fini => {
-      clearTimeout(m); delete envoisEnVol[x.te];
+      clearTimeout(m); delete envoisEnVol[x.te]; if(fait) fait(fini);
       garderAttente(fini ? lireAttente().filter(y => y.te !== x.te) : lireAttente().map(y => y.te === x.te ? {...y, n: y.n + 1} : y));
       planifier();
     });
   }
 }
 function planifier(){ clearTimeout(minuteur); const l = lireAttente(); if(l.length) minuteur = setTimeout(() => document.hidden ? planifier() : relancer(), Math.min(3e5, 2e4 * 2 ** Math.min(...l.map(x => x.n - 1)))); }
+// « Envoyer ma commande » : la commande est rangée sur l'appareil puis envoyée à la caisse, où elle attend la réponse (aucun prix, rien n'est déduit du stock).
+// Rend true si la caisse a répondu, false sinon (la commande repart alors toute seule, 2 jours au plus).
 function prevenir(canal){
-  try { localStorage.setItem('affs-envoi', JSON.stringify({ref: REF, t: Date.now(), canal, msg: message(), url: canal === 'Snapchat' ? 'https://www.snapchat.com/add/' + SNAP : 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message())})); } catch(e) {}
+  const msg = message(), te = Date.now(), c = CPT ? CPT.lire() : null;
+  try { localStorage.setItem('affs-envoi', JSON.stringify({ref: REF, t: te, msg, canal})); } catch(e) {}
   const lignes = [...Object.entries(CART), ...Object.entries(LOTS)].filter(x => x[1]).map(([k, n]) => ({g: k.slice(0, k.indexOf('|')), s: k.slice(k.indexOf('|') + 1), q: n}));
-  const te = Date.now();
-  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), dest: $('dest').value, canal, lignes, te})}]);
-  relancer(REF, () => { if(navigator.onLine === false) merciVu(); });
-  setTimeout(merci, 1500);
+  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), dest: $('dest').value, canal, lignes, te, ...(c ? {compte: c.id, jeton: c.jeton} : {})})}]);
+  return new Promise(oui => {
+    const ref = REF, fin = r => { const e = lireEnvoi(); if(e && e.ref === ref && r){ e.recu = 1; try { localStorage.setItem('affs-envoi', JSON.stringify(e)); } catch(x) {} } oui(r); };
+    setTimeout(() => fin(false), 12000);
+    relancer(ref, null, fin);
+  });
 }
 const FIVE = new Set(['jnr-shishasip-35k','jnr-shisha-classic-46k','crown-bar-25k-ultra','jnr-bykux-shisha-90k','jnr-alien-pro-shisha-80k','alfakher-30k','alfakher-40k','alfakher-50k-hypermax-prime','alfakher-60k','starbuzz-50k','jnr-aerox-32k','jnr-lion-king-42k-legal']);
 function mn(g){ return FIVE.has(g) ? 20 : MIN; }
@@ -388,7 +404,7 @@ function message(){
   const by = {};
   for(const [k, n] of Object.entries(CART)){ if(!n) continue; const [gid, name] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; (by[gid] = by[gid] || []).push(`– ${name} x${n}`); }
   for(const [k, n] of Object.entries(LOTS)){ if(!n) continue; const gid = k.slice(0, k.indexOf('|')); (by[gid] = by[gid] || []).push(`– ${k.slice(k.indexOf('|') + 1)} entier (${n} boîtes)`); }
-  let t = `DEMANDE DE DEVIS LES AFFS ${REF}\nClient : ${who || '…'}\nDestination (export) : ${$('dest').value || '…'}\n`;
+  let t = `COMMANDE LES AFFS ${REF}\nPrix à confirmer\nClient : ${who || '…'}\nDestination (export) : ${$('dest').value || '…'}\n`;
   for(const g of D.gammes){ if(!by[g.id]) continue; t += `\n${g.nom} :\n` + by[g.id].join('\n') + '\n'; }
   t += `\nTotal : ${count()} boîtes`;
   return t;
@@ -415,7 +431,7 @@ function updCart(){
 function updSheet(){
   const t = message(); $('recap').textContent = t; $('ref').textContent = REF;
   const R = rule(); const ok = R.ok;
-  $('sendWa').style.opacity = $('sendSn').style.opacity = ok ? 1 : .4;
+  $('sendGo').style.opacity = $('sendSn').style.opacity = ok ? 1 : .4;
   $('ref').textContent = REF + (ok ? '' : `  ·  ${R.msg}`);
 }
 document.addEventListener('click', e => {
@@ -430,39 +446,52 @@ $('sheetX').addEventListener('click', fermer);
 $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') fermer(); });
 $('who').addEventListener('input', () => { updSheet(); saveState(); });
 $('dest').addEventListener('change', () => { updSheet(); saveState(); });
-$('sendWa').addEventListener('click', () => {
+// « Envoyer ma commande » : comme avant, WhatsApp ou Snapchat s'ouvre avec le récapitulatif, ET la commande part dans la caisse, où elle attend (aucun prix, rien n'est déduit).
+let enEnvoi = false;
+async function envoyer(canal){
+  if(enEnvoi) return;
   if(!rule().ok) return;
   if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Écrivez votre nom pour envoyer'; return; }
   if(!$('dest').value){ $('dest').focus(); return; }
-  prevenir('WhatsApp');
-  window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message());
-});
-$('sendSn').addEventListener('click', () => {
-  if(!rule().ok) return;
-  if(!$('who').value.trim()){ $('who').focus(); $('who').placeholder = 'Écrivez votre nom pour envoyer'; return; }
-  if(!$('dest').value){ $('dest').focus(); return; }
-  prevenir('Snapchat');
   const t = message();
-  try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
-  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch(e) {}
-  $('sendSn').textContent = 'Copié ✓ collez-le dans Snapchat';
-  if(SNAP) window.location.href = 'https://www.snapchat.com/add/' + SNAP;
-});
+  if(canal === 'Snapchat'){
+    try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch(e) {}
+    $('sendSn').textContent = 'Copié ✓ collez-le dans Snapchat';
+  }
+  // On laisse à la caisse le temps de répondre (2,5 s au plus) avant d'ouvrir la messagerie : sinon l'envoi peut être coupé par le changement de page.
+  enEnvoi = true; const b = canal === 'Snapchat' ? $('sendSn') : $('sendGo'), lib = b.textContent; if(canal !== 'Snapchat') b.textContent = 'Envoi en cours…';
+  await Promise.race([prevenir(canal), new Promise(r => setTimeout(r, 2500))]);
+  enEnvoi = false; if(canal !== 'Snapchat') b.textContent = lib;
+  merci();
+  if(canal === 'Snapchat'){ if(SNAP) window.location.href = 'https://www.snapchat.com/add/' + SNAP; }
+  else window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
+}
+$('sendGo').addEventListener('click', () => envoyer('WhatsApp'));
+$('sendSn').addEventListener('click', () => envoyer('Snapchat'));
 // Confirmation montrée au client quand il revient après son envoi (jusqu'à 24 h, ou jusqu'à ce qu'il la ferme)
 function lireEnvoi(){ try { return JSON.parse(localStorage.getItem('affs-envoi') || 'null'); } catch(e) { return null; } }
 function merci(){
-  const e = lireEnvoi(), on = !!(e && e.url && !e.vu && Date.now() - e.t < 864e5);
-  if(on){ $('merciRef').textContent = e.ref; $('merciCanal').textContent = e.canal; $('merciGo').textContent = 'Envoyer le message ' + e.canal; $('merciGo').className = e.canal === 'Snapchat' ? 'sn' : 'wa'; }
+  const e = lireEnvoi(), on = !!(e && e.msg && !e.vu && Date.now() - e.t < 864e5);
+  if(on){
+    const part = !e.recu && lireAttente().some(x => x.ref === e.ref);
+    $('merciRef').textContent = e.ref;
+    $('merciT').textContent = part ? 'Commande enregistrée' : 'Commande envoyée';
+    $('merciP').textContent = part ? 'Le réseau ne répond pas : votre commande est gardée sur cet appareil et part toute seule dès qu\'il revient. Vous recevez la confirmation et le prix final avant toute validation.' : 'Vous recevez la confirmation et le prix final avant toute validation.';
+    $('merciCpt').hidden = !(CPT && CPT.jeton()); $('merciWa').textContent = e.canal === 'Snapchat' ? 'Rouvrir Snapchat' : 'Rouvrir WhatsApp'; $('merciWa').className = e.canal === 'Snapchat' ? 'sn' : 'wa';
+  }
   $('merci').classList.toggle('on', on);
 }
 function merciVu(){ const e = lireEnvoi(); if(e){ e.vu = 1; try { localStorage.setItem('affs-envoi', JSON.stringify(e)); } catch(x) {} } merci(); }
-$('merciGo').addEventListener('click', () => { const e = lireEnvoi(); if(!e) return; if(e.canal === 'Snapchat'){ try { navigator.clipboard.writeText(e.msg).catch(() => {}); } catch(x) {} } window.location.href = e.url; });
+// La messagerie choisie s'est ouverte à l'envoi ; ce bouton la rouvre si besoin.
+$('merciCpt').addEventListener('click', () => { const e = lireEnvoi(); if(e){ e.vu = 1; try { localStorage.setItem('affs-envoi', JSON.stringify(e)); } catch(x) {} } });
+$('merciWa').addEventListener('click', () => { const e = lireEnvoi(); if(!e) return; if(e.canal === 'Snapchat'){ try { navigator.clipboard.writeText(e.msg).catch(() => {}); } catch(x) {} if(SNAP) window.location.href = 'https://www.snapchat.com/add/' + SNAP; } else window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(e.msg); });
 $('merciMod').addEventListener('click', () => { merciVu(); if(count()) $('cartGo').click(); });
 $('merciNew').addEventListener('click', () => { merciVu(); for(const o of [CART, LOTS]) for(const k of Object.keys(o)) delete o[k]; REF = ''; if($('sheet').classList.contains('on')) fermer(); $('sendSn').textContent = 'Envoyer sur Snapchat'; if(D.gammes.length){ render(); updCart(); } else { try { localStorage.removeItem('affs-devis'); } catch(x) {} } window.scrollTo(0, 0); });
 addEventListener('pageshow', () => { merci(); relancer(); });
 addEventListener('online', () => relancer());
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ merci(); relancer(); } });
-// Bouton retour du téléphone : ferme la photo ou le devis au lieu de quitter le site
+// Bouton retour du téléphone : ferme la photo ou la commande au lieu de quitter le site
 function ouvrir(id){ $(id).classList.add('on'); if(!(history.state && history.state.vue)) history.pushState({vue: id}, ''); }
 function cacher(){ $('lb').classList.remove('on'); if($('sheet').classList.contains('on')){ $('sheet').classList.remove('on'); saveState(false); } }
 function fermer(){ const v = history.state && history.state.vue; cacher(); if(v) history.back(); }
@@ -483,13 +512,18 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.qu
 
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 let ENC = null, EXP = null, CODE = '', CIBLE = '';
+// Comptes clients : rien de tout cela ne s'exécute si COMPTES_ACTIF vaut false dans comptes.js.
+const CPT = typeof COMPTES_ACTIF !== 'undefined' && COMPTES_ACTIF && typeof COMPTES !== 'undefined' ? COMPTES : null;
+let MOI_C = null;
+if(!CPT){ $('cptLien').textContent = 'Carte pro'; $('cptLien').href = 'carte.html'; $('cptLien').style.background = 'none'; $('cptLien').style.color = '#f3d27a'; $('cptLien').style.fontWeight = '600'; $('cptLien').style.borderColor = '#9a7418'; $('cptGate').hidden = true; }
+else if(CPT.jeton()){ $('cptLien').textContent = 'Mon compte'; $('cptGate').textContent = 'Mon compte'; }
 function jourStock(d){
   const p = new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric'}).format(new Date());
   const n = x => { const m = String(x || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? +(m[3] + m[2] + m[1]) : 0; };
   return n(d) > n(p) ? d : p;
 }
 setInterval(() => { if(ENC && $('date')) { const j = jourStock(ENC.date); if($('date').textContent !== j) $('date').textContent = j; } }, 60000);
-function allerCible(){ if(!CIBLE) return; const el = document.getElementById(CIBLE); CIBLE = ''; if(el) setTimeout(() => el.scrollIntoView({block: 'start'}), 80); }
+function allerCible(){ if(!CIBLE) return; if(CIBLE === 'commande'){ CIBLE = ''; if(count() > 0) $('cartGo').click(); return; } const el = document.getElementById(CIBLE); CIBLE = ''; if(el) setTimeout(() => el.scrollIntoView({block: 'start'}), 80); }
 function lockIfExpired(){
   if(EXP && Date.now() > EXP && $('gate').hidden){
     try { localStorage.removeItem('affs-code'); } catch(e) {}
@@ -510,8 +544,8 @@ async function actualiser(){
       const c = CODE, y = scrollY; saveState();
       ENC = enc; $('date').textContent = jourStock(enc.date);
       for(const o of [CART, LOTS]) for(const k of Object.keys(o)) delete o[k];
-      try { await unlock(c); if($('sheet').classList.contains('on')) updSheet(); scrollTo(0, y); }
-      catch(e) { cacher(); D = {gammes: []}; A = []; $('cart').classList.remove('on'); $('main').hidden = true; $('bar').hidden = true; $('vit').hidden = true; $('stats').hidden = true; $('gate').hidden = false; $('err').textContent = 'Le code a changé. Demandez le nouveau code.'; }
+      try { await unlock(c, !!MOI_C); if($('sheet').classList.contains('on')) updSheet(); scrollTo(0, y); }
+      catch(e) { if(MOI_C){ location.reload(); return; } cacher(); D = {gammes: []}; A = []; $('cart').classList.remove('on'); $('main').hidden = true; $('bar').hidden = true; $('vit').hidden = true; $('stats').hidden = true; $('gate').hidden = false; $('err').textContent = 'Le code a changé. Demandez le nouveau code.'; }
     }
   } catch(e) {}
   enCours = false;
@@ -544,7 +578,7 @@ function vitrine(){
   addEventListener('resize', place);
   text(); place(); run();
 }
-async function unlock(code){
+async function unlock(code, parCompte){
   const c = code.trim().toUpperCase();
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(ENC.salt), iterations: ENC.it, hash: 'SHA-256'},
@@ -558,9 +592,12 @@ async function unlock(code){
   EXP = o.exp || null; CODE = c;
   if(o.wa){ WA = String(o.wa).replace(/\D/g, ''); SNAP = o.snap || ''; $('sendSn').hidden = !SNAP; }
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
-  try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
+  // Client connecté à son compte : le code du stock reste en mémoire, il n'est pas gardé sur l'appareil.
+  try { parCompte ? localStorage.removeItem('affs-code') : localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render(); restoreState(); vitrine(); allerCible();
+  chips(); arrivals(); render(); restoreState(); vitrine();
+  if(parCompte && MOI_C){ if(!$('who').value) $('who').value = MOI_C.nom || ''; if(!$('dest').value && MOI_C.pays) $('dest').value = MOI_C.pays; }
+  allerCible();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';
@@ -594,6 +631,15 @@ PRET.then(async enc => {
   CIBLE = (location.hash.match(/^#([a-z0-9-]+)$/) || [])[1] || '';
   if(location.hash){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} }
   if(cle){ try { await unlock(cle); return; } catch(e) { $('err').textContent = 'Ce lien ne marche pas. Saisissez votre code.'; } }
+  if(CPT && CPT.jeton()){
+    // Connexion gardée sur l'appareil : le service confirme la session et remet de quoi lire le stock.
+    $('go').disabled = true; $('go').textContent = 'Ouverture de votre compte…';
+    const s = await CPT.session();
+    $('go').disabled = false; $('go').textContent = 'Voir le stock';
+    if(s && s.ok){ MOI_C = s; if(s.code){ try { await unlock(s.code, true); return; } catch(e) {} } }
+    else if(s && s.reseau) $('err').textContent = 'Votre compte n\'a pas pu être joint. Vérifiez votre connexion, ou saisissez votre code.';
+    else { location.replace('compte.html?m=session'); return; }
+  }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('affs-code') || 'null'); } catch(e) {}
   if(saved && saved.code && !(saved.exp && Date.now() > saved.exp)){ try { await unlock(saved.code); return; } catch(e) { try { localStorage.removeItem('affs-code'); } catch(x) {} } }

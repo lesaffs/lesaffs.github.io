@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="comptes.js"></script>
+<script>/* La carte pro est personnelle : sans connexion, on va à la page Connexion. */
+if(typeof COMPTES_ACTIF !== 'undefined' && COMPTES_ACTIF && !COMPTES.lire()) location.replace('compte.html?m=carte');</script>
 <script src="app.js" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
@@ -80,15 +83,16 @@ footer{color:#8f8676;font-size:12px;text-align:center;margin-top:28px}
     <div class="bas"><div class="et">Partenaire professionnel</div><div class="nom vide" id="cnom">Votre nom</div><div class="ex">Export · Algérie · Maroc · Tunisie</div></div>
     <div class="qr" id="qr"></div>
   </div></div>
-  <p class="leg">Le QR ouvre le site LES AFFS. Il ne contient aucun code : votre code d'accès reste demandé à l'ouverture.</p>
+  <p class="leg" id="leg">Le QR ouvre le site LES AFFS. Il ne contient aucun code : votre code d'accès reste demandé à l'ouverture.</p>
 
-  <label class="ch" for="nom">Nom affiché sur la carte</label>
+  <div id="nomB"><label class="ch" for="nom">Nom affiché sur la carte</label>
   <input class="tx" id="nom" maxlength="28" autocomplete="organization" placeholder="Votre nom ou votre société">
-  <p class="pv">Votre nom reste sur cet appareil. Rien n'est envoyé.</p>
+  <p class="pv">Votre nom reste sur cet appareil. Rien n'est envoyé.</p></div>
 
   <div class="acts">
     <a class="btn or" href="index.html">Voir le stock</a>
     <a class="btn no" href="pro.html">Espace pro</a>
+    <a class="btn no" id="cptMoi" href="compte.html" hidden>Mon compte</a>
     <button class="btn iv" type="button" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span id="instT">Ajouter à l'écran d'accueil</span></button>
   </div>
   <p class="aide" id="aide" role="status"></p>
@@ -192,6 +196,15 @@ const BON = /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/;
 let ident = (new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
 if(BON.test(ident)) noter('affs-carte-id', ident); else ident = lire('affs-carte-id');
 if(!BON.test(ident)) ident = '';
+/* Comptes clients : la carte est celle du compte connecté. Le QR porte son identifiant, et rien d'autre (ni mot de passe, ni code, ni jeton). */
+const MOI = typeof COMPTES_ACTIF !== 'undefined' && COMPTES_ACTIF ? COMPTES.lire() : null;
+if(MOI){
+  ident = BON.test(MOI.id) ? MOI.id : '';
+  $('leg').textContent = 'Votre carte personnelle. Le QR contient votre identifiant client et rien d\'autre : ni mot de passe, ni code.';
+  $('nomB').hidden = true; $('cptMoi').hidden = false;
+  // Compte coupé ou mot de passe remis à neuf : la session tombe, la carte se referme.
+  COMPTES.session().then(r => { if(r && !r.ok && !r.reseau) location.replace('compte.html?m=session'); });
+}
 if(ident){ $('cid').textContent = 'N° ' + ident; $('cid').hidden = false; }
 $('qr').innerHTML = QR.svg(ident ? SITE + '?c=' + encodeURIComponent(ident) : SITE);
 
@@ -200,10 +213,10 @@ function ecrire(v){
   const n = v.trim().replace(/\s+/g, ' '), c = $('cnom');
   c.textContent = n || 'Votre nom'; c.classList.toggle('vide', !n); c.classList.toggle('long', n.length > 16);
 }
-let nom = lire('affs-carte-nom');
+let nom = MOI ? String(MOI.nom || '') : lire('affs-carte-nom');
 if(!nom){ try { nom = (JSON.parse(lire('affs-devis') || 'null') || {}).who || ''; } catch(e) {} }
 $('nom').value = String(nom).slice(0, 28); ecrire($('nom').value);
-$('nom').addEventListener('input', e => { ecrire(e.target.value); noter('affs-carte-nom', e.target.value.trim()); });
+$('nom').addEventListener('input', e => { if(MOI) return; ecrire(e.target.value); noter('affs-carte-nom', e.target.value.trim()); });
 
 /* « Ajouter à l'écran d'accueil » : même logique que le bandeau (app.js). */
 function majInst(){

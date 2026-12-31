@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>LES AFFS – Connexion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LES AFFS">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="comptes.js"></script>
+<script src="app.js" async></script>
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0b0b0b;--carte:#15130f;--mute:#bdb3a0;--gold:#d4a537;--gold-l:#f3d27a;--ivory:#f6f3ec;--line:#3a3122;--ink:#1a1712}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#f3ede1;font:16px/1.5 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 14px;border-bottom:3px solid var(--gold);background:#000}
+.top img{width:48px;height:48px}
+.top .brand{color:var(--gold-l);font-weight:700;font-size:12px;letter-spacing:.18em}
+.top h1{margin:0;font-size:clamp(20px,5.8vw,24px);line-height:1.1;color:#fff;font-weight:700;white-space:nowrap}
+.top .t{flex:1}
+.top .sortir{flex:none;min-height:44px;font:600 13px Poppins,system-ui,sans-serif;color:var(--gold-l);background:transparent;border:1px solid #6b5a2e;border-radius:999px;padding:0 13px;cursor:pointer;white-space:nowrap}
+main{width:min(100%,520px);margin:0 auto;padding:26px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+h2{margin:0 0 6px;font-size:22px;line-height:1.2;color:#fff;font-weight:700}
+.intro{margin:0 0 22px;color:var(--mute);font-size:14.5px}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px;color:#f3ede1}
+.ch{position:relative}
+input{width:100%;min-height:54px;font:500 17px Poppins,system-ui,sans-serif;color:var(--ink);background:var(--ivory);border:2px solid transparent;border-radius:14px;padding:0 16px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,165,55,.25)}
+.ch input{padding-right:92px}
+.voir{position:absolute;right:6px;top:6px;height:42px;font:600 13px Poppins,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:0 12px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font:700 17px Poppins,system-ui,sans-serif;border-radius:14px;border:2px solid var(--gold);cursor:pointer;text-decoration:none;padding:0 18px;text-align:center}
+.btn.or{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111;box-shadow:0 8px 24px rgba(212,165,55,.22)}
+.btn.no{background:#000;color:var(--gold-l)}
+.btn.li{background:transparent;color:#f3ede1;border-color:var(--line);font-weight:600;font-size:15.5px;min-height:52px}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn:focus-visible,.voir:focus-visible,.sortir:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold-l);outline-offset:3px}
+form .btn{margin-top:22px}
+.msg{min-height:24px;margin:14px 0 0;font-size:14.5px;color:#ffb4a3}
+.msg.info{color:var(--gold-l)}
+#cInfo{margin:0 0 16px;min-height:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--carte)}
+.aide{margin:18px 0 0;color:var(--mute);font-size:13.5px}
+.retour{display:inline-block;margin-top:22px;color:var(--gold-l);font-weight:600;font-size:15px;text-underline-offset:4px}
+.regle{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;color:var(--mute)}
+.regle li{padding-left:22px;position:relative}
+.regle li:before{content:"";position:absolute;left:4px;top:8px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute)}
+.regle li.ok{color:#bfe6c8}.regle li.ok:before{background:#6fd08a;border-color:#6fd08a}
+/* compte */
+.salut{margin:0;color:var(--gold-l);font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.nom{margin:2px 0 4px;font-size:28px;line-height:1.15;color:#fff;font-weight:700;overflow-wrap:anywhere}
+.idl{margin:0 0 20px;color:var(--mute);font-size:14px}.idl b{color:#f3ede1;font-weight:600;letter-spacing:.04em}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+section.bl{margin-top:30px}
+section.bl>h3{margin:0 0 12px;font-size:18px;color:#fff;font-weight:700;display:flex;align-items:center;gap:10px}
+section.bl>h3:before{content:"";width:5px;height:18px;border-radius:3px;background:var(--gold)}
+section.bl>h3 small{margin-left:auto;font-size:13px;font-weight:500;color:var(--mute)}
+.pan{background:var(--carte);border:1px solid var(--line);border-radius:18px;padding:16px}
+.vide{margin:0;color:var(--mute);font-size:14.5px}
+/* petite carte pro */
+.mini{position:relative;display:block;text-decoration:none;border-radius:18px;padding:18px 18px 16px;overflow:hidden;isolation:isolate;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(212,165,55,.34),transparent 55%),linear-gradient(135deg,#1c1a16,#0b0b0b 45%,#000);box-shadow:0 0 0 1px rgba(243,210,122,.55) inset}
+.mini:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-l),var(--gold))}
+.mini .l1{display:flex;align-items:center;gap:12px}
+.mini img{width:44px;height:44px}
+.mini .ty b{display:block;font-size:17px;line-height:1.1}
+.mini .ty span{display:block;color:var(--gold-l);font-size:10.5px;font-weight:700;letter-spacing:.3em;margin-top:3px}
+.mini .no{margin-left:auto;text-align:right;font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.mini .no b{display:block;font-size:15px;color:var(--gold-l);letter-spacing:.06em}
+.mini .n{margin:18px 0 0;font-size:19px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--gold-l);overflow-wrap:anywhere}
+.mini .ex{font-size:12px;color:#d9d2c3}
+.mini .ou{position:absolute;right:16px;bottom:16px;font-size:13px;font-weight:600;color:#fff}
+/* commandes */
+.cmd{border-top:1px solid var(--line);padding:14px 0}
+.cmd:first-child{border:0;padding-top:0}.cmd:last-child{padding-bottom:0}
+.cmd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.cmd summary::-webkit-details-marker{display:none}
+.cmd .ref{font-weight:700;color:#fff;letter-spacing:.02em}
+.cmd .dt{grid-column:1;color:var(--mute);font-size:13.5px}
+.cmd .st{grid-row:1/3;grid-column:2;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap;background:#2a2518;color:var(--gold-l)}
+.cmd .st.oui{background:#12301c;color:#8fe0a6}.cmd .st.non{background:#3a1717;color:#ffb4a3}
+.cmd ul{margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:#e6dfd0}
+.cmd li{padding:6px 0;border-top:1px dashed var(--line);overflow-wrap:anywhere}
+.cmd li b{color:var(--gold-l);font-weight:600}
+details.mdp>summary{list-style:none;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.mdp>summary::-webkit-details-marker{display:none}
+details.mdp>summary:after{content:"+";font-size:22px;color:var(--gold-l);line-height:1}
+details.mdp[open]>summary:after{content:"–"}
+.fin{margin-top:30px}
+footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
+@media(max-width:360px){.acts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.985)}}
+</style>
+</head>
+<body>
+<header class="top"><img src="icons/logo.png" alt="Logo LES AFFS" width="48" height="48"><div class="t"><div class="brand">LES AFFS</div><h1 id="titre">Connexion</h1></div><button class="sortir" type="button" id="sortirH" hidden>Se déconnecter</button></header>
+<main>
+  <!-- Comptes pas encore en service -->
+  <section id="vCharge"><p class="intro" role="status">Un instant…</p></section>
+  <section id="vAttente" hidden>
+    <h2>La connexion sera disponible très bientôt.</h2>
+    <p class="intro">En attendant, rien ne change : votre code d'accès habituel ouvre toujours le stock et l'Espace pro.</p>
+    <div class="acts"><a class="btn or" href="index.html">Voir le stock</a><a class="btn no" href="pro.html">Espace pro</a></div>
+  </section>
+
+  <!-- Connexion -->
+  <form id="vEntrer" hidden autocomplete="on">
+    <h2>Connexion</h2>
+    <p class="intro">Votre identifiant et votre mot de passe vous sont remis par votre interlocuteur LES AFFS.</p>
+    <label for="id">Identifiant</label>
+    <input id="id" name="username" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16" placeholder="C-0042" required>
+    <label for="mdp">Mot de passe</label>
+    <div class="ch"><input id="mdp" name="password" type="password" autocomplete="current-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="mdp" aria-pressed="false">Afficher</button></div>
+    <button class="btn or" id="entrerGo">Se connecter</button>
+    <p class="msg" id="entrerMsg" role="alert"></p>
+    <p class="aide">Vous restez connecté sur cet appareil. Mot de passe oublié ? Demandez-en un nouveau à votre interlocuteur LES AFFS.</p>
+    <a class="retour" href="index.html">← Retour au stock</a>
+  </form>
+
+  <!-- Première connexion : nouveau mot de passe obligatoire -->
+  <form id="vNeuf" hidden autocomplete="on">
+    <h2>Choisissez votre mot de passe</h2>
+    <p class="intro">Le mot de passe reçu était provisoire. Choisissez le vôtre : vous serez le seul à le connaître, personne chez LES AFFS ne peut le lire.</p>
+    <input name="username" autocomplete="username" id="neufId" readonly hidden>
+    <label for="n1">Nouveau mot de passe</label>
+    <div class="ch"><input id="n1" name="new-password" type="password" autocomplete="new-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="n1" aria-pressed="false">Afficher</button></div>
+    <ul class="regle"><li id="r8">8 caractères au minimum</li><li id="rD">Différent du mot de passe provisoire</li></ul>
+    <label for="n2">Retapez-le</label>
+    <div class="ch"><input id="n2" name="new-password-2" type="password" autocomplete="new-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="n2" aria-pressed="false">Afficher</button></div>
+    <button class="btn or" id="neufGo">Enregistrer et entrer</button>
+    <p class="msg" id="neufMsg" role="alert"></p>
+  </form>
+
+  <!-- Compte -->
+  <section id="vCompte" hidden>
+    <p class="salut">Bienvenue</p>
+    <p class="nom" id="cNom"></p>
+    <p class="idl">Identifiant <b id="cId"></b><span id="cPays"></span></p>
+    <p class="msg info" id="cInfo" role="status" hidden></p>
+    <div class="acts"><a class="btn or" href="index.html">Voir le stock</a><a class="btn no" href="pro.html">Espace pro</a></div>
+
+    <section class="bl"><h3>Ma carte pro</h3>
+      <a class="mini" id="cCarte" href="carte.html"><div class="l1"><img src="icons/logo.png" alt=""><div class="ty"><b>LES AFFS</b><span>CARTE PRO</span></div><div class="no">N°<b id="cNo"></b></div></div><div class="n" id="cNomC"></div><div class="ex">Export · Algérie · Maroc · Tunisie</div><span class="ou">Ouvrir ›</span></a>
+    </section>
+
+    <section class="bl"><h3>Mes commandes <small id="cmdN"></small></h3>
+      <div class="pan" id="cmds"><p class="vide">Chargement…</p></div>
+    </section>
+
+    <section class="bl"><h3>Sécurité</h3>
+      <details class="pan mdp" id="chg"><summary>Changer mon mot de passe</summary>
+        <form id="vChg" autocomplete="on">
+          <input name="username" autocomplete="username" id="chgId" readonly hidden>
+          <label for="a0">Mot de passe actuel</label>
+          <div class="ch"><input id="a0" type="password" autocomplete="current-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="a0" aria-pressed="false">Afficher</button></div>
+          <label for="a1">Nouveau mot de passe <span style="font-weight:400;color:var(--mute)">(8 caractères au minimum)</span></label>
+          <div class="ch"><input id="a1" type="password" autocomplete="new-password" autocapitalize="none" maxlength="100" required><button class="voir" type="button" data-voir="a1" aria-pressed="false">Afficher</button></div>
+          <button class="btn no" id="chgGo">Changer le mot de passe</button>
+          <p class="msg" id="chgMsg" role="alert"></p>
+        </form>
+      </details>
+    </section>
+
+    <div class="fin"><button class="btn li" type="button" id="sortir">Se déconnecter de cet appareil</button></div>
+  </section>
+
+  <footer>Réservé aux professionnels. Export uniquement : Algérie, Maroc, Tunisie.<br>Interdit aux moins de 18 ans.</footer>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VUES = ['vCharge', 'vAttente', 'vEntrer', 'vNeuf', 'vCompte'];
+const vue = v => { for(const x of VUES) $(x).hidden = x !== v; $('sortirH').hidden = v !== 'vCompte'; $('titre').textContent = v === 'vCompte' ? 'Mon compte' : 'Connexion'; document.title = 'LES AFFS – ' + $('titre').textContent; scrollTo(0, 0); };
+const dire = (id, t, info) => { const m = $(id); m.textContent = t || ''; m.classList.toggle('info', !!info); m.hidden = false; };
+const RESEAU = 'Le service ne répond pas. Vérifiez votre connexion et réessayez.';
+const REFUS = 'Identifiant ou mot de passe incorrect. Après 5 essais, l\'accès est bloqué 15 minutes.';
+let provisoire = {id: '', mdp: ''};   // gardé en mémoire le temps de choisir le nouveau mot de passe, jamais sur l'appareil
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-voir]'); if(!b) return;
+  const i = $(b.dataset.voir), on = i.type === 'password';
+  i.type = on ? 'text' : 'password'; b.textContent = on ? 'Masquer' : 'Afficher'; b.setAttribute('aria-pressed', on);
+});
+const occupe = (b, t) => { b.disabled = !!t; if(t){ b.dataset.t = b.textContent; b.textContent = t; } else if(b.dataset.t) b.textContent = b.dataset.t; };
+
+function montrer(c, info, sans){
+  $('cNom').textContent = c.nom || c.id; $('cId').textContent = c.id; $('cPays').textContent = c.pays ? ' · ' + c.pays : '';
+  $('cNomC').textContent = c.nom || ''; $('cNo').textContent = c.id;
+  $('chgId').value = c.id;
+  $('cInfo').hidden = !info; if(info) dire('cInfo', info, true);
+  vue('vCompte'); if(!sans) commandes();
+}
+async function commandes(){
+  const r = await COMPTES.commandes();
+  if(r.reseau){ $('cmds').innerHTML = '<p class="vide">Vos commandes n\'ont pas pu être chargées. <a href="" style="color:var(--gold-l)">Réessayer</a></p>'; return; }
+  if(!r.ok) return dehors();
+  const L = r.commandes || [];
+  $('cmdN').textContent = L.length ? L.length + ' commande' + (L.length > 1 ? 's' : '') : '';
+  $('cmds').innerHTML = L.length ? L.map(c => {
+    const k = c.statut === 'validée' ? 'oui' : c.statut === 'refusée' ? 'non' : '';
+    return `<details class="cmd"><summary><span class="ref">${esc(c.ref || 'Commande')}</span><span class="st ${k}">${esc(c.statut.charAt(0).toUpperCase() + c.statut.slice(1))}</span><span class="dt">${esc(c.date)} · ${Number(c.boites)} boîte${c.boites > 1 ? 's' : ''} · détail</span></summary><ul>${(c.detail || []).map(d => { const i = d.indexOf(' : '); return `<li><b>${esc(i > 0 ? d.slice(0, i) : d)}</b>${i > 0 ? '<br>' + esc(d.slice(i + 3)) : ''}</li>`; }).join('')}</ul></details>`;
+  }).join('') : '<p class="vide">Aucune commande pour le moment. Vos commandes envoyées depuis le stock apparaîtront ici.</p>';
+}
+// Session refusée par le service : compte coupé, mot de passe remis à neuf, ou plus de 30 jours sans ouvrir.
+function dehors(){ COMPTES.oublier(); vue('vEntrer'); dire('entrerMsg', 'Votre session a pris fin. Reconnectez-vous.', true); }
+
+$('vEntrer').addEventListener('submit', async e => {
+  e.preventDefault(); dire('entrerMsg', '');
+  const id = COMPTES.propre($('id').value), mdp = $('mdp').value;
+  if(id.length < 3 || !mdp) return dire('entrerMsg', REFUS);
+  occupe($('entrerGo'), 'Vérification…');
+  const r = await COMPTES.entrer(id, mdp);
+  occupe($('entrerGo'));
+  if(r.reseau) return dire('entrerMsg', RESEAU);
+  if(!r.ok) return dire('entrerMsg', REFUS);
+  $('mdp').value = '';
+  if(r.provisoire){ provisoire = {id, mdp}; $('neufId').value = id; vue('vNeuf'); $('n1').focus(); return; }
+  montrer(r);
+});
+const regles = () => { const v = $('n1').value; $('r8').classList.toggle('ok', v.length >= COMPTES.MIN); $('rD').classList.toggle('ok', !!v && v !== provisoire.mdp); };
+$('n1').addEventListener('input', regles);
+$('vNeuf').addEventListener('submit', async e => {
+  e.preventDefault(); dire('neufMsg', '');
+  const a = $('n1').value, b = $('n2').value;
+  if(a.length < COMPTES.MIN) return dire('neufMsg', 'Il faut au moins 8 caractères.');
+  if(a === provisoire.mdp) return dire('neufMsg', 'Choisissez un mot de passe différent du provisoire.');
+  if(a !== b) return dire('neufMsg', 'Les deux saisies ne sont pas identiques.');
+  occupe($('neufGo'), 'Enregistrement…');
+  const r = await COMPTES.changer(provisoire.id, provisoire.mdp, a);
+  occupe($('neufGo'));
+  if(r.reseau) return dire('neufMsg', RESEAU);
+  if(!r.ok){ provisoire = {id: '', mdp: ''}; vue('vEntrer'); return dire('entrerMsg', 'Le mot de passe provisoire n\'est plus valable. Reconnectez-vous ou demandez-en un nouveau.'); }
+  provisoire = {id: '', mdp: ''}; $('n1').value = $('n2').value = '';
+  montrer(r, 'Mot de passe enregistré. Vous restez connecté sur cet appareil.');
+});
+$('vChg').addEventListener('submit', async e => {
+  e.preventDefault(); dire('chgMsg', '');
+  const c = COMPTES.lire(), a = $('a0').value, b = $('a1').value;
+  if(!c) return dehors();
+  if(b.length < COMPTES.MIN) return dire('chgMsg', 'Il faut au moins 8 caractères.');
+  if(a === b) return dire('chgMsg', 'Le nouveau mot de passe doit être différent de l\'actuel.');
+  occupe($('chgGo'), 'Enregistrement…');
+  const r = await COMPTES.changer(c.id, a, b);
+  occupe($('chgGo'));
+  if(r.reseau) return dire('chgMsg', RESEAU);
+  if(!r.ok) return dire('chgMsg', r.raison === 'nouveau' ? 'Le nouveau mot de passe doit être différent de l\'actuel.' : 'Mot de passe actuel incorrect. Après 5 essais, l\'accès est bloqué 15 minutes.');
+  $('a0').value = $('a1').value = ''; $('chg').open = false;
+  montrer(r, 'Mot de passe changé. Vos autres appareils ont été déconnectés.');
+});
+async function sortir(){ for(const b of [$('sortir'), $('sortirH')]) b.disabled = true; await COMPTES.sortir(); for(const b of [$('sortir'), $('sortirH')]) b.disabled = false; vue('vEntrer'); dire('entrerMsg', 'Vous êtes déconnecté de cet appareil.', true); }
+$('sortir').addEventListener('click', sortir); $('sortirH').addEventListener('click', sortir);
+
+(async () => {
+  if(!COMPTES_ACTIF) return vue('vAttente');
+  const c = COMPTES.lire(), m = new URLSearchParams(location.search).get('m');
+  if(location.search){ try { history.replaceState(null, '', location.pathname); } catch(e) {} }
+  if(!c){
+    // Le service dit si les comptes sont ouverts. Pas encore (ou pas de réponse) : un mot d'attente, jamais une erreur.
+    const e = await COMPTES.etat();
+    if(!e.ok) return vue('vAttente');
+    vue('vEntrer');
+    if(m === 'session') dire('entrerMsg', 'Votre session a pris fin. Reconnectez-vous.', true);
+    if(m === 'carte') dire('entrerMsg', 'Connectez-vous pour voir votre carte pro.', true);
+    return;
+  }
+  // Connexion gardée : on montre tout de suite le compte connu de l'appareil, puis le service confirme.
+  montrer(c, '', true);
+  const r = await COMPTES.session();
+  if(r && r.ok) montrer(COMPTES.lire() || c);
+  else if(r && r.reseau){ dire('cInfo', 'Hors ligne : vos informations seront mises à jour au retour du réseau.', true); $('cmds').innerHTML = '<p class="vide">Vos commandes s\'afficheront au retour du réseau.</p>'; }
+  else dehors();
+})();
+}
+</script>
+</body>
+</html>

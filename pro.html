@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="comptes.js"></script>
 <script src="app.js" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
@@ -56,13 +57,10 @@ td.p{font-weight:600}
 .og .vg{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:600;color:#111;background:var(--gold-l);border-radius:999px;padding:5px 14px;text-decoration:none}
 .devis{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#000;border-top:3px solid var(--gold);padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom))}
 .devis[hidden]{display:none}
-.devis .in{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.devis b{color:#fff;font-size:15px;line-height:1.2;margin-right:auto}
-.devis a{font-weight:700;font-size:15px;text-decoration:none;border-radius:999px;padding:11px 18px;white-space:nowrap}
-.devis a[hidden]{display:none}
-.devis .wa{background:#1fa855;color:#fff}.devis .sn{background:#fffc00;color:#111}
-body.avecdevis main{padding-bottom:110px}
-@media(max-width:420px){.devis b{font-size:13.5px}.devis a{padding:10px 13px;font-size:14px}}
+.devis .in{max-width:520px;margin:0 auto;text-align:center}
+.devis a{display:flex;align-items:center;justify-content:center;min-height:50px;font-weight:700;font-size:17px;text-decoration:none;border-radius:14px;color:#111;background:linear-gradient(180deg,var(--gold-l),var(--gold))}
+.devis p{margin:7px 0 0;color:#e9e1d0;font-size:12.5px;line-height:1.35}
+body.avecdevis main{padding-bottom:140px}
 @media(max-width:600px){table{font-size:13px}th,td,td.n,th.n{padding:9px 6px;font-size:12.5px}th.n{white-space:normal}}
 </style>
 </head>
@@ -70,7 +68,7 @@ body.avecdevis main{padding-bottom:110px}
 <header class="top"><img src="img/logo.png" alt="LES AFFS"><div><div class="brand">LES AFFS</div><h1>Espace pro</h1></div><div class="date">Mis à jour le<br><b id="d"></b></div></header>
 <div class="export">Export uniquement · EX1 obligatoire<small>Algérie, Maroc, Tunisie. Réservé aux professionnels.</small></div>
 <div class="promo" id="promo" hidden><span>Promos jusqu'au 3 janvier 23 h 59</span><b id="promoR"></b></div>
-<nav aria-label="Accès rapide" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 12px 0"><a href="index.html" style="color:#f3d27a;font-weight:600;border:1px solid #9a7418;border-radius:999px;padding:4px 14px;text-decoration:none;font-size:14px">Stock</a><a href="carte.html" style="color:#f3d27a;font-weight:600;border:1px solid #9a7418;border-radius:999px;padding:4px 14px;text-decoration:none;font-size:14px">Carte pro</a></nav>
+<nav aria-label="Accès rapide" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 12px 0"><a href="index.html" style="color:#f3d27a;font-weight:600;border:1px solid #9a7418;border-radius:999px;padding:4px 14px;text-decoration:none;font-size:14px">Stock</a><a id="cptLien" href="compte.html" style="color:#111;background:#f3d27a;font-weight:700;border:1px solid #f3d27a;border-radius:999px;padding:4px 16px;text-decoration:none;font-size:14px">Connexion</a></nav>
 <main>
 <form class="gate" id="gate"><p>Accès réservé aux partenaires LES AFFS. Saisissez votre code Espace pro.</p><input id="code" placeholder="CODE" aria-label="Code Espace pro" required><div class="err" id="err"></div><button>Entrer</button></form>
 <div id="out" hidden>
@@ -82,7 +80,7 @@ body.avecdevis main{padding-bottom:110px}
 <p class="links"><a href="index.html">← Voir l'état du stock</a></p>
 </div>
 </main>
-<div class="devis" id="devis" hidden><div class="in"><b>Demander un devis</b><a class="wa" id="dwa" target="_blank" rel="noopener">WhatsApp</a><a class="sn" id="dsn" target="_blank" rel="noopener">Snapchat</a></div></div>
+<div class="devis" id="devis" hidden><div class="in"><a id="cmd" href="index.html#commande">Envoyer ma commande</a><p>Vous recevez la confirmation et le prix final avant toute validation.</p></div></div>
 <script>
 const ENC={"date":"30/12/2026","it":600000,"salt":"dWpkuR3XgonMojnzr0vhEA==","iv":"cZSY4u/IV8duosVv","ct":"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"};
 /* Bandeau des promos : date de fin et compte à rebours. Disparaît tout seul à la fin. */
@@ -93,7 +91,7 @@ $('d').textContent=ENC.date;
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function unlock(code){
+async function unlock(code,parCompte){
   const c=code.replace(/\s+/g,'').toUpperCase();
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -103,12 +101,26 @@ async function unlock(code){
   $('of').hidden=!of;
   if(of) $('og').innerHTML=of.items.map(i=>`<article><img src="img/${esc(i.ph)}.jpg" alt="${esc(i.n)}"><div>${i.neuf?'<div class="nv">Nouveauté</div>':''}<h3>${esc(i.n)}</h3><div class="px">${eur(i.p)} <small>la pièce</small></div><div class="lt">${i.der?'Dernier lot, '+i.lot+' pièces':i.lot===200?'Par lot de 200 uniquement':'Lot de '+i.lot+' pièces'}\u00a0: <b>${eur(i.prix)}</b>${i.p2?`<br><b class="q">Dès ${i.lot2} pièces : ${eur(i.p2)} la pièce</b><br>${i.lot2} pièces : <b>${eur(i.prix2)}</b>`:''}<br>Boîtes de ${i.pb}</div><a class="vg" href="index.html#${esc(i.g||i.ph)}">Voir les goûts en stock</a></div></article>`).join('');
   $('tb').innerHTML=o.tarifs.filter(t=>!of||of.hors.includes(t.n)).map(t=>`<tr><td>${esc(t.n)}${t.nt?'<div class="nt">'+esc(t.nt)+'</div>':''}</td><td class="n">${t.pb??'—'}</td><td class="n p">${eur(t.boite)}</td><td class="n">${eur(t.piece)}</td></tr>`).join('');
-  const k=o.contact||{};if(k.wa||k.snap){$('dwa').hidden=!k.wa;if(k.wa)$('dwa').href='https://wa.me/'+String(k.wa).replace(/\D/g,'')+'?text='+encodeURIComponent('Bonjour, je souhaite un devis (Espace pro LES AFFS).');$('dsn').hidden=!k.snap;if(k.snap)$('dsn').href='https://www.snapchat.com/add/'+encodeURIComponent(k.snap);$('devis').hidden=false;document.body.classList.add('avecdevis')}
+  $('devis').hidden=false;document.body.classList.add('avecdevis');
   $('gate').hidden=true;$('out').hidden=false;
-  try{localStorage.setItem('affs-pro-code',JSON.stringify({date:ENC.date,code:c}))}catch(e){}
+  // Client connecté à son compte : le code reste en mémoire, il n'est pas gardé sur l'appareil.
+  try{parCompte?localStorage.removeItem('affs-pro-code'):localStorage.setItem('affs-pro-code',JSON.stringify({date:ENC.date,code:c}))}catch(e){}
 }
 $('gate').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';try{await unlock($('code').value)}catch(err){$('err').textContent='Code incorrect. Demandez votre code Espace pro à votre interlocuteur LES AFFS.'}});
-(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem('affs-pro-code')||'null')}catch(e){} if(s&&s.code){try{await unlock(s.code)}catch(e){}}})();
+// Comptes clients : connecté, l'Espace pro s'ouvre sans code. Sans connexion, le code Espace pro marche comme avant (sans carte).
+const CPT=typeof COMPTES_ACTIF!=='undefined'&&COMPTES_ACTIF&&typeof COMPTES!=='undefined'?COMPTES:null;
+if(!CPT){$('cptLien').textContent='Carte pro';$('cptLien').href='carte.html';$('cptLien').style.background='none';$('cptLien').style.color='#f3d27a';$('cptLien').style.fontWeight='600';$('cptLien').style.borderColor='#9a7418'}
+else if(CPT.jeton())$('cptLien').textContent='Mon compte';
+(async()=>{
+  if(CPT&&CPT.jeton()){
+    const b=$('gate').querySelector('button');b.disabled=true;b.textContent='Ouverture de votre compte…';
+    const r=await CPT.session();
+    b.disabled=false;b.textContent='Entrer';
+    if(r&&r.ok){if(r.pro){try{await unlock(r.pro,true);return}catch(e){}}}
+    else if(!(r&&r.reseau)){location.replace('compte.html?m=session');return}
+  }
+  let s=null;try{s=JSON.parse(localStorage.getItem('affs-pro-code')||'null')}catch(e){} if(s&&s.code){try{await unlock(s.code)}catch(e){}}
+})();
 </script>
 </body>
 </html>

@@ -19,6 +19,6 @@
   "shortcuts": [
     {"name": "État de stock", "url": "./index.html", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]},
     {"name": "Espace pro", "url": "./pro.html", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]},
-    {"name": "Carte pro", "url": "./carte.html", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+    {"name": "Mon compte", "url": "./compte.html", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
   ]
 }

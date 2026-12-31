@@ -1,10 +1,10 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
-  'index.html', 'carte.html', 'hors-ligne.html', 'app.js', 'manifest.webmanifest',
+  'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'manifest.webmanifest',
   'img/logo.png', 'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'polices/poppins-400.woff2', 'polices/poppins-500.woff2', 'polices/poppins-600.woff2', 'polices/poppins-700.woff2'
 ];
@@ -76,9 +76,9 @@ self.addEventListener('fetch', e => {
         .catch(() => { prevenir(); return caches.match('hors-ligne.html'); }));
       return;
     }
-    // Coquille des pages stock et carte : réseau d'abord, cache en secours.
-    if(chemin === '' || chemin === 'index.html' || chemin === 'carte.html'){
-      const cle = chemin === 'carte.html' ? 'carte.html' : 'index.html';
+    // Coquille des pages stock, carte et compte : réseau d'abord, cache en secours. (Les réponses du service des comptes ne passent jamais par ici.)
+    if(chemin === '' || chemin === 'index.html' || chemin === 'carte.html' || chemin === 'compte.html'){
+      const cle = chemin === '' ? 'index.html' : chemin;
       e.respondWith(reseauPuisCache(url.href, cle, {cache: 'no-cache', credentials: 'same-origin'})
         .catch(() => caches.match('hors-ligne.html')));
       return;
@@ -87,7 +87,7 @@ self.addEventListener('fetch', e => {
   }
 
   // Images, icônes, script de l'application, manifest : réseau d'abord, cache en secours.
-  if(/^(img|icons|polices)\//.test(chemin) || chemin === 'app.js' || chemin === 'manifest.webmanifest'){
+  if(/^(img|icons|polices)\//.test(chemin) || chemin === 'app.js' || chemin === 'comptes.js' || chemin === 'manifest.webmanifest'){
     e.respondWith(reseauPuisCache(req, url.pathname).catch(() => Response.error()));
   }
 });
