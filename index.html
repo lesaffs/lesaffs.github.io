@@ -40,8 +40,8 @@
   }, true);
 })();
 </script>
-<script src="comptes.js?v=20261231-2058"></script>
-<script src="app.js?v=20261231-2058" async></script>
+<script src="comptes.js?v=20261231-2120"></script>
+<script src="app.js?v=20261231-2120" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -241,7 +241,7 @@ body.hascart footer{padding-bottom:90px}
   <button type="button" id="go">Voir le stock</button>
   <p class="err" id="err" role="alert"></p>
   <a id="cptGate" class="cpt" href="compte.html">Connexion à mon compte</a>
-  <p id="ver" style="margin:14px 0 0;font-size:11px;color:#9a9285">Version 20261231-2058</p>
+  <p id="ver" style="margin:14px 0 0;font-size:11px;color:#9a9285">Version 20261231-2120</p>
 </form>
 <section id="vit" hidden aria-label="Nos gammes en stock"><div class="v-in"><div class="v-tx" id="vTx"></div><div class="v-st" id="vSt"></div></div>
   <div class="v-ct"><button type="button" id="vPrev" aria-label="Gamme précédente">‹</button><button type="button" id="vPl" aria-label="Mettre en pause">❚❚</button><i id="vBar"></i><button type="button" id="vNext" aria-label="Gamme suivante">›</button></div></section>
@@ -286,7 +286,7 @@ body.hascart footer{padding-bottom:90px}
     <p class="apres">Vous recevez la confirmation et le prix final avant toute validation.</p>
     <button class="cl" type="button" id="sheetX">Continuer mes choix</button>
   </div>
-  <p class="note">Minimum 10 boîtes par référence (20 boîtes pour les références en boîtes de 5 pièces). À partir de 20 boîtes au total, vous pouvez compléter avec d'autres références en plus petite quantité.</p>
+  <p class="note">10 boîtes minimum par modèle, tous goûts confondus. À partir de 20 boîtes au total, vous pouvez compléter avec un autre modèle en plus petite quantité.</p>
 </div></div>
 <div class="sheet" id="merci" role="dialog" aria-modal="true" aria-labelledby="merciT"><div class="box">
   <div class="ok" aria-hidden="true">✓</div>
@@ -355,7 +355,8 @@ function prevenir(canal){
   });
 }
 const FIVE = new Set(['jnr-shishasip-35k','jnr-shisha-classic-46k','crown-bar-25k-ultra','jnr-bykux-shisha-90k','jnr-alien-pro-shisha-80k','alfakher-30k','alfakher-40k','alfakher-50k-hypermax-prime','alfakher-60k','starbuzz-50k','jnr-aerox-32k','jnr-lion-king-42k-legal']);
-function mn(g){ return FIVE.has(g) ? 20 : MIN; }
+// Règle du boss (31/12) : 10 boîtes minimum par modèle, tous goûts confondus, pour tous les modèles (boîtes de 5 comprises).
+function mn(g){ return MIN; }
 
 function hl(name){
   if(!term) return esc(name);
@@ -428,7 +429,7 @@ function arrivals(){
 
 function gname(id){ const g = D.gammes.find(x => x.id === id); return g ? g.nom : id; }
 function count(){ return Object.values(CART).reduce((a, b) => a + b, 0) + Object.values(LOTS).reduce((a, b) => a + b, 0); }
-function rule(){ const per = {}; for(const [k, n] of Object.entries(CART)) if(n) per[k.slice(0, k.indexOf('|'))] = (per[k.slice(0, k.indexOf('|'))] || 0) + n; for(const [k, n] of Object.entries(LOTS)) if(n) per[k.slice(0, k.indexOf('|'))] = (per[k.slice(0, k.indexOf('|'))] || 0) + n; const tot = count(); const v = Object.entries(per); const big = v.filter(([g, n]) => n >= mn(g)); const small = v.filter(([g, n]) => n < mn(g)); if(!tot) return {ok: false, msg: `minimum ${MIN} boîtes par référence (20 pour les boîtes de 5)`, s: `min. ${MIN} par référence (20 si boîtes de 5)`}; if(!big.length){ const [g, n] = v.sort((a, b) => b[1] - a[1])[0]; return {ok: false, msg: `minimum ${mn(g)} boîtes en ${gname(g)} (encore ${mn(g) - n})`, s: `encore ${mn(g) - n} en ${gname(g)}`}; } if(!small.length || tot >= 20) return {ok: true, msg: ''}; return {ok: false, msg: `${MIN} boîtes minimum par référence (20 pour les boîtes de 5), ou 20 boîtes au total pour compléter (encore ${20 - tot})`, s: `encore ${20 - tot} pour arriver à 20`}; }
+function rule(){ const per = {}; for(const [k, n] of Object.entries(CART)) if(n) per[k.slice(0, k.indexOf('|'))] = (per[k.slice(0, k.indexOf('|'))] || 0) + n; for(const [k, n] of Object.entries(LOTS)) if(n) per[k.slice(0, k.indexOf('|'))] = (per[k.slice(0, k.indexOf('|'))] || 0) + n; const tot = count(); const v = Object.entries(per); const big = v.filter(([g, n]) => n >= mn(g)); const small = v.filter(([g, n]) => n < mn(g)); if(!tot) return {ok: false, msg: `${MIN} boîtes minimum par modèle, tous goûts confondus`, s: `min. ${MIN} boîtes par modèle, tous goûts confondus`}; if(!big.length){ const [g, n] = v.sort((a, b) => b[1] - a[1])[0]; const m = mn(g) - n; return {ok: false, msg: `${mn(g)} boîtes minimum par modèle, tous goûts confondus : il manque ${m} boîte${m > 1 ? 's' : ''} en ${gname(g)}`, s: `il manque ${m} boîte${m > 1 ? 's' : ''} en ${gname(g)}`}; } if(!small.length || tot >= 20) return {ok: true, msg: ''}; { const [g, n] = small.sort((a, b) => b[1] - a[1])[0], m = mn(g) - n, r = 20 - tot; return {ok: false, msg: `${MIN} boîtes minimum par modèle : il manque ${m} boîte${m > 1 ? 's' : ''} en ${gname(g)}, ou ${r} boîte${r > 1 ? 's' : ''} de n'importe quel modèle pour arriver à 20 au total`, s: `il manque ${Math.min(m, r)} boîte${Math.min(m, r) > 1 ? 's' : ''} (${gname(g)})`}; } }
 let REF = '';
 function newRef(){ const d = new Date(); const r = Math.random().toString(36).slice(2, 6).toUpperCase(); return `#AF-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${r}`; }
 function message(){
@@ -583,7 +584,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-2058';
+const VP='20261231-2120';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
