@@ -126,9 +126,10 @@
     return ok;
   }
   function dire(t){ const e = fiche && fiche.querySelector('.et'); if(e) e.textContent = t; }
-  async function copierLien(){
+  // « partage » : le lien est copié pour être envoyé à quelqu'un. Sinon : pour être collé dans Safari ou Chrome.
+  async function copierLien(partage){
     const t = lienPage(), ok = await copier(t);
-    dire(ok ? 'Lien copié. Ouvrez ' + NAVIG + ' et collez-le dans la barre d\'adresse.' : 'Copie impossible ici. Recopiez ce lien dans ' + NAVIG + ' : ' + t);
+    dire(ok ? (partage ? 'Lien copié, collez-le dans votre message.' : 'Lien copié. Ouvrez ' + NAVIG + ' et collez-le dans la barre d\'adresse.') : 'Copie impossible ici. Recopiez ce lien : ' + t);
     return ok;
   }
   // Partager : la feuille de partage du téléphone si elle existe, sinon le lien est copié. Jamais de bouton muet.
@@ -138,7 +139,7 @@
       try { await navigator.share({title: 'LES AFFS', url: t}); dire('Partage ouvert.'); return 'partage'; }
       catch(e){ if(e && e.name === 'AbortError'){ dire('Partage annulé.'); return 'annule'; } }
     }
-    return (await copierLien()) ? 'copie' : 'echec';
+    return (await copierLien(true)) ? 'copie' : 'echec';
   }
   function ouvrirFiche(mode){
     style();
@@ -159,10 +160,10 @@
         + `<ol><li><span class="n">1</span><span class="t">Touchez ••• ou l'icône de partage<small>En haut ou en bas de cet écran, selon l'application</small></span>${IC_POINTS}</li><li><span class="n">2</span><span class="t">Choisissez « Ouvrir dans ${NAVIG} »<small>Ou « Ouvrir dans le navigateur »</small></span>${IC_SAFARI}</li></ol>`
         + rangee + '<div class="et" role="status"></div>';
     } else if(mode === 'safari'){
-      titre = 'Installez depuis Safari';
-      sous = "Sur iPhone, l'application s'installe uniquement depuis Safari, pas depuis ce navigateur.";
-      corps = '<button type="button" class="cp" data-a="copier">Copier le lien</button>'
-        + `<ol style="margin-top:12px"><li><span class="n">1</span><span class="t">Ouvrez Safari et collez le lien<small>Dans la barre d'adresse, puis validez</small></span>${IC_SAFARI}</li><li><span class="n">2</span><span class="t">Touchez Partager<small>En bas de l'écran. S'il n'y est pas : touchez d'abord •••</small></span>${IC_PARTAGER}</li><li><span class="n">3</span><span class="t">Choisissez « Sur l'écran d'accueil »<small>Puis touchez Ajouter</small></span>${IC_AJOUTER}</li></ol>`
+      titre = 'Installer LES AFFS';
+      sous = 'Gratuit, sans store. Deux façons, selon votre iPhone.';
+      corps = `<p class="so si" style="margin-top:0">Dans ce navigateur (iPhone à jour, iOS 16.4 ou plus récent) :</p><ol><li><span class="n">1</span><span class="t">Touchez Partager ou •••<small>À côté de l'adresse, en haut ou en bas de l'écran</small></span>${IC_PARTAGER}</li><li><span class="n">2</span><span class="t">Choisissez « Ajouter à l'écran d'accueil »<small>Faites défiler la liste si besoin, puis touchez Ajouter</small></span>${IC_AJOUTER}</li></ol>`
+        + `<p class="so si">Cette ligne n'apparaît pas ? Passez par Safari :</p><button type="button" class="cp bis" data-a="copier" style="margin-top:0">Copier le lien</button><p class="so" style="margin:8px 0 0">Ouvrez Safari, collez le lien, puis Partager → « Sur l'écran d'accueil ».</p>`
         + rangee + '<div class="et" role="status"></div>';
     } else if(mode === 'ios'){
       titre = 'Installer LES AFFS en 2 gestes';
@@ -194,8 +195,8 @@
     });
     document.body.appendChild(fiche);
     fiche.querySelector('.x').focus();
-    // Chrome, Firefox, Edge sur iPhone : le lien est copié tout de suite, pendant l'appui du client.
-    if(mode === 'safari') copier(lienPage()).then(ok => { if(ok && fiche) dire('Lien copié. Ouvrez Safari, collez-le, puis Partager → « Sur l\'écran d\'accueil ».'); });
+    // Chrome, Firefox, Edge sur iPhone : l'installation se fait dans ce navigateur (iOS 16.4 et plus) ou dans Safari. Le lien est copié tout de suite, pour Safari.
+    if(mode === 'safari') copier(lienPage()).then(ok => { if(ok && fiche) dire('Lien copié, au cas où vous passeriez par Safari.'); });
   }
   // Android : lien « intent » vers Chrome, avec l'adresse de la page en repli. Sur iPhone, aucun lien ne peut forcer Safari : on copie le lien.
   function lienNavig(){
