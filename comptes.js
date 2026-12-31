@@ -12,7 +12,7 @@ const COMPTES = (() => {
   const lire = () => { try { const o = JSON.parse(localStorage.getItem(CLE) || 'null'); return o && /^[0-9a-f]{64}$/.test(o.jeton) ? o : null; } catch(e) { return null; } };
   const garder = o => { try { localStorage.setItem(CLE, JSON.stringify({jeton: o.jeton, id: o.id, nom: o.nom, pays: o.pays || '', carte: o.carte || ''})); } catch(e) {} };
   // Déconnexion de l'appareil : le jeton s'en va, et avec lui les codes que l'appareil gardait avant les comptes.
-  const oublier = () => { for(const k of [CLE, 'affs-code', 'affs-pro-code', 'affs-carte-id']) try { localStorage.removeItem(k); } catch(e) {} };
+  const oublier = () => { for(const k of [CLE, 'affs-code', 'affs-pro-code', 'affs-carte-id', 'affs-e']) try { localStorage.removeItem(k); } catch(e) {} };
   const jeton = () => { const o = lire(); return o ? o.jeton : ''; };
   const BON = /^[A-Z0-9][A-Z0-9-]{2,15}$/;
   // Le service répond en JSON. Toute autre réponse (réseau coupé, service occupé) : {reseau: true}, jamais une déconnexion.
@@ -88,9 +88,14 @@ const COMPTES = (() => {
     const o = lire();
     if(!o) return null;
     const r = await appel({cpt: 'session', jeton: o.jeton});
-    if(r.ok) garder({...r, jeton: o.jeton}); else if(!r.reseau) oublier();
+    if(r.ok){ garder({...r, jeton: o.jeton}); try { r.role ? localStorage.setItem('affs-e', r.role) : localStorage.removeItem('affs-e'); } catch(e) {} } else if(!r.reseau) oublier();
     return r;
   }
+  // Comptes d'équipe : le droit est décidé par le service à chaque demande, jamais par l'appareil. Ce repère sert seulement à afficher le bon écran.
+  const equipe = () => { try { return localStorage.getItem('affs-e') || ''; } catch(e) { return ''; } };
+  async function passage(no){ const o = lire(); return o ? appel({cpt: 'passage', jeton: o.jeton, carte: no}) : {ok: false, raison: 'droit'}; }
+  async function espace(){ const o = lire(); return o ? appel({cpt: 'revendeur', jeton: o.jeton}) : {ok: false}; }
+  async function via(r, code){ const o = lire(); return appel({cpt: 'via', r, code: code || '', jeton: o ? o.jeton : ''}); }
   async function commandes(){ const o = lire(); return o ? appel({cpt: 'commandes', jeton: o.jeton}) : {ok: false}; }
   async function sortir(){ const o = lire(); oublier(); if(o) await appel({cpt: 'sortir', jeton: o.jeton}); }
   // Les comptes sont-ils en service ? Toute réponse qui n'est pas un « oui » clair (service pas encore à jour, comptes coupés, réseau) : non.
@@ -100,5 +105,5 @@ const COMPTES = (() => {
     catch(e) { return {ok: false, code: true}; }
     finally { clearTimeout(m); }
   }
-  return {SERVICE, MIN, BON, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
+  return {SERVICE, MIN, BON, equipe, passage, espace, via, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
 })();

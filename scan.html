@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0b">
+<title>LES AFFS – Scanner une carte</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--carte:#15130f;--mute:#bdb3a0;--gold:#d4a537;--gold-l:#f3d27a;--ivory:#f6f3ec;--line:#3a3122;--ok:#3fb950;--no:#ff8a80}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 14px;border-bottom:3px solid var(--gold)}
+header img{width:44px;height:44px;border-radius:50%}
+header b{display:block;color:var(--gold-l);font-size:12px;letter-spacing:.18em}
+header span{font-size:20px;font-weight:700}
+main{width:min(100%,520px);margin:0 auto;padding:18px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+.pan{background:var(--carte);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h1{font-size:19px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute);font-size:14.5px}
+label{display:block;font-weight:600;margin:0 0 6px}
+input{width:100%;font:600 20px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:#f6f3ec;color:#1a1712}
+input:focus{outline:none;border-color:var(--gold)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:10px;font:700 17px system-ui,sans-serif;border:0;border-radius:14px;cursor:pointer;text-decoration:none;text-align:center}
+.btn.or{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111}
+.btn.no{background:#0b0b0b;color:var(--gold-l);box-shadow:0 0 0 2px var(--gold) inset}
+.btn:disabled{opacity:.5;cursor:default}
+#res{border-width:2px;text-align:center}
+#res.ok{border-color:var(--ok)}
+#res.ko{border-color:var(--no)}
+#res .gr{font-size:26px;font-weight:700;line-height:1.2;margin:0 0 4px;overflow-wrap:anywhere}
+#res .nb{font-size:18px;margin:0 0 4px}
+video{display:block;width:100%;max-height:52vh;border-radius:14px;background:#000;margin-top:10px;object-fit:cover}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="icons/logo.png" alt=""><div><b>LES AFFS</b><span>Scanner une carte</span></div></header>
+<main>
+  <section class="pan" id="res" role="status" aria-live="polite" hidden><p class="gr" id="resT"></p><p class="nb" id="resN"></p><p class="mute" id="resS" style="margin:0"></p></section>
+
+  <section class="pan" id="pasDroit" hidden>
+    <h1 id="pdT">Connectez-vous d'abord</h1>
+    <p class="mute" id="pdP">Cette page est réservée à l'équipe. Connectez-vous avec votre compte, puis revenez scanner la carte.</p>
+    <a class="btn or" href="compte.html">Aller à la connexion</a>
+  </section>
+
+  <div id="outil" hidden>
+    <section class="pan">
+      <h1>Carte du client</h1>
+      <p class="mute">Le plus simple : scannez le QR de sa carte avec l'appareil photo du téléphone, la page s'ouvre toute seule.</p>
+      <button class="btn or" type="button" id="cam" hidden>Scanner avec la caméra</button>
+      <video id="vid" playsinline muted hidden></video>
+      <button class="btn no" type="button" id="camStop" hidden>Arrêter la caméra</button>
+      <p class="mute" id="camMsg" role="status" style="margin:10px 0 0" hidden></p>
+    </section>
+    <form class="pan" id="f" autocomplete="off">
+      <label for="no">Ou tapez le numéro de la carte</label>
+      <input id="no" maxlength="8" placeholder="AF······" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button class="btn or" type="button" id="go">Ajouter un passage</button>
+    </form>
+    <a class="btn no" href="compte.html">Mon compte</a>
+  </div>
+</main>
+<script src="comptes.js?v=20261231-2050"></script>
+<script>
+/* Page de l'équipe : elle n'appelle qu'une seule chose, « un passage de plus sur cette carte ».
+   Le service vérifie le droit du compte à chaque demande, et ne renvoie que la confirmation. */
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var enCours = false, flux = null, boucle = 0;
+var NUM = /^AF[A-Z0-9]{6}$/;
+function propre(t){ var m = /AF[A-Z0-9]{6}/.exec(String(t || '').toUpperCase().replace(/[^A-Z0-9#]/g, '')); return m ? m[0] : ''; }
+function montrer(cls, titre, nb, suite){ var r = $('res'); r.className = 'pan ' + cls; $('resT').textContent = titre; $('resN').textContent = nb || ''; $('resN').hidden = !nb; $('resS').textContent = suite || ''; r.hidden = false; try { r.scrollIntoView({block: 'start'}); } catch(e) { scrollTo(0, 0); } }
+function refus(titre, texte){ $('outil').hidden = true; $('pdT').textContent = titre; $('pdP').textContent = texte; $('pasDroit').hidden = false; }
+
+async function valider(no){
+  no = propre(no);
+  if(enCours) return;
+  if(!NUM.test(no)) return montrer('ko', 'Numéro de carte illisible', '', 'Il commence par AF, suivi de 6 lettres ou chiffres.');
+  enCours = true; $('go').disabled = true; $('go').textContent = 'Enregistrement…';
+  montrer('', 'Carte ' + no, '', 'Enregistrement du passage…');
+  var r = await COMPTES.passage(no);
+  enCours = false; $('go').disabled = false; $('go').textContent = 'Ajouter un passage';
+  if(r.reseau) return montrer('ko', 'Pas enregistré', '', 'Le service ne répond pas. Vérifiez la connexion et réessayez : rien n\'a été compté.');
+  if(r.ok){ $('no').value = ''; return montrer('ok', r.nom || 'Passage enregistré', (Number(r.n) || 0) + ' passage' + (r.n > 1 ? 's' : '') + ' sur sa carte', 'Passage enregistré.' + (r.dans > 0 && r.quoi ? ' Encore ' + Number(r.dans) + ' avant : ' + r.quoi : '')); }
+  if(r.raison === 'delai') return montrer('ko', r.nom || 'Carte déjà scannée', (Number(r.n) || 0) + ' passage' + (r.n > 1 ? 's' : '') + ' sur sa carte', 'Déjà scannée il y a moins de 2 heures : rien n\'a été ajouté. Nouveau scan possible dans ' + (Number(r.min) || 1) + ' min.');
+  if(r.raison === 'carte') return montrer('ko', 'Carte inconnue', '', 'Ce numéro ne correspond à aucune carte Club VIP.');
+  if(r.raison === 'droit'){ arreter(); return refus('Accès réservé', 'Ce compte n\'a pas le droit de scanner les cartes. Demandez à votre responsable, ou connectez-vous avec le bon compte.'); }
+  montrer('ko', 'Pas enregistré', '', 'Réessayez dans un instant.');
+}
+
+/* Caméra dans la page : seulement si le téléphone sait lire un QR tout seul (Android Chrome). Sinon, l'appareil photo du téléphone fait pareil. */
+function arreter(){ cancelAnimationFrame(boucle); if(flux){ try { flux.getTracks().forEach(function(t){ t.stop(); }); } catch(e) {} flux = null; } $('vid').hidden = true; $('camStop').hidden = true; if('BarcodeDetector' in window) $('cam').hidden = false; }
+async function camera(){
+  $('camMsg').hidden = true;
+  try {
+    var det = new BarcodeDetector({formats: ['qr_code']});
+    flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
+    var v = $('vid'); v.srcObject = flux; v.hidden = false; $('cam').hidden = true; $('camStop').hidden = false; await v.play();
+    var tour = async function(){
+      if(!flux) return;
+      try { var c = await det.detect(v); for(var i = 0; i < c.length; i++){ var n = propre(c[i].rawValue); if(n){ arreter(); return valider(n); } } } catch(e) {}
+      boucle = requestAnimationFrame(tour);
+    };
+    tour();
+  } catch(e) { arreter(); $('camMsg').textContent = 'La caméra n\'a pas pu s\'ouvrir ici. Scannez la carte avec l\'appareil photo du téléphone, ou tapez son numéro.'; $('camMsg').hidden = false; }
+}
+
+async function demarrer(){
+  var ok = typeof COMPTES !== 'undefined' && COMPTES.jeton && COMPTES.jeton();
+  if(!ok) return refus('Connectez-vous d\'abord', 'Cette page est réservée à l\'équipe. Connectez-vous avec votre compte, puis scannez de nouveau la carte.');
+  $('outil').hidden = false;
+  $('cam').hidden = !('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var n = propre(location.hash);
+  // Arrivée par le QR de la carte : le passage part tout de suite. Le numéro est retiré de l'adresse pour qu'un rechargement ne recompte rien.
+  if(n){ try { history.replaceState(null, '', location.pathname); } catch(e) {} valider(n); }
+  else { var s = await COMPTES.session(); if(s && s.ok && s.role !== 'e1') refus('Accès réservé', 'Ce compte n\'a pas le droit de scanner les cartes.'); else if(s && !s.ok && !s.reseau) refus('Connectez-vous d\'abord', 'Votre session a pris fin. Reconnectez-vous, puis revenez scanner la carte.'); }
+}
+$('go').addEventListener('click', function(){ valider($('no').value); });
+$('f').addEventListener('submit', function(e){ e.preventDefault(); valider($('no').value); });
+$('no').addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); valider($('no').value); } });
+$('cam').addEventListener('click', camera);
+$('camStop').addEventListener('click', arreter);
+addEventListener('hashchange', function(){ var n = propre(location.hash); if(n){ try { history.replaceState(null, '', location.pathname); } catch(e) {} valider(n); } });
+demarrer();
+})();
+</script>
+</body>
+</html>

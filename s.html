@@ -4,6 +4,7 @@
 <script>
 /* Carte Club VIP scannée : cette page ne fait que passer le numéro de la carte au service. Aucun code ici : il est demandé à l'arrivée. */
 (() => { const n = (location.hash || '').slice(1).toUpperCase();
-  if(/^AF[A-Z0-9]{6}$/.test(n) && typeof COMPTES !== 'undefined' && COMPTES.SERVICE) location.replace(COMPTES.SERVICE + '?carte=' + n);
+  if(/^AF[A-Z0-9]{6}$/.test(n) && typeof COMPTES !== 'undefined' && COMPTES.equipe && COMPTES.equipe() === 'e1' && COMPTES.jeton()) location.replace('scan.html#' + n);
+  else if(/^AF[A-Z0-9]{6}$/.test(n) && typeof COMPTES !== 'undefined' && COMPTES.SERVICE) location.replace(COMPTES.SERVICE + '?carte=' + n);
   else { document.getElementById('t').innerHTML = 'Carte LES AFFS. <a href="/" style="color:#f3d27a">Aller au site</a>'; } })();
 </script></body></html>

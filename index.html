@@ -40,8 +40,8 @@
   }, true);
 })();
 </script>
-<script src="comptes.js?v=20261231-2042"></script>
-<script src="app.js?v=20261231-2042" async></script>
+<script src="comptes.js?v=20261231-2050"></script>
+<script src="app.js?v=20261231-2050" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -241,7 +241,7 @@ body.hascart footer{padding-bottom:90px}
   <button type="button" id="go">Voir le stock</button>
   <p class="err" id="err" role="alert"></p>
   <a id="cptGate" class="cpt" href="compte.html">Connexion à mon compte</a>
-  <p id="ver" style="margin:14px 0 0;font-size:11px;color:#9a9285">Version 20261231-2042</p>
+  <p id="ver" style="margin:14px 0 0;font-size:11px;color:#9a9285">Version 20261231-2050</p>
 </form>
 <section id="vit" hidden aria-label="Nos gammes en stock"><div class="v-in"><div class="v-tx" id="vTx"></div><div class="v-st" id="vSt"></div></div>
   <div class="v-ct"><button type="button" id="vPrev" aria-label="Gamme précédente">‹</button><button type="button" id="vPl" aria-label="Mettre en pause">❚❚</button><i id="vBar"></i><button type="button" id="vNext" aria-label="Gamme suivante">›</button></div></section>
@@ -310,6 +310,12 @@ const estNouv = g => NOUV ? NOUV.includes(g.id) : (g.etiquettes || []).some(t =>
 const CART = {}, LOTS = {};
 const $ = id => document.getElementById(id);
 let WA = '33745273977';
+// Lien partenaire (?r=CODE) : le code est gardé sur l'appareil. La commande part avec lui, et WhatsApp s'ouvre sur le numéro
+// que le service donne pour ce code. Pas de numéro, code inconnu ou service muet : numéro habituel.
+let VIA = '', WA_VIA = '';
+try { const r = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(/^R[A-Z0-9]{4}$/.test(r)) localStorage.setItem('affs-via', r); VIA = localStorage.getItem('affs-via') || ''; if(!/^R[A-Z0-9]{4}$/.test(VIA)) VIA = ''; } catch(e) {}
+async function chercherVia(code){ if(!VIA || typeof COMPTES === 'undefined' || !COMPTES.via) return; try { const r = await COMPTES.via(VIA, code); WA_VIA = r && r.ok && /^\d{8,15}$/.test(r.wa || '') ? r.wa : ''; } catch(e) {} }
+const numeroWa = () => WA_VIA || WA;
 const MIN = 10;
 // Réception des commandes (la caisse). Les comptes clients ont leur propre adresse, dans comptes.js.
 const ENVOI = 'https://script.google.com/macros/s/AKfycbwZGhQS9cQvj5X7yG8wwtq_La8qNybaKpKVn4Ky4Cjy0ZXMHaOH954P6qBUUj2FzNbF/exec';
@@ -341,7 +347,7 @@ function prevenir(canal){
   const msg = message(), te = Date.now(), c = CPT ? CPT.lire() : null;
   try { localStorage.setItem('affs-envoi', JSON.stringify({ref: REF, t: te, msg, canal})); } catch(e) {}
   const lignes = [...Object.entries(CART), ...Object.entries(LOTS)].filter(x => x[1]).map(([k, n]) => ({g: k.slice(0, k.indexOf('|')), s: k.slice(k.indexOf('|') + 1), q: n}));
-  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), dest: $('dest').value, canal, lignes, te, ...(c ? {compte: c.id, jeton: c.jeton} : {})})}]);
+  garderAttente([...lireAttente().filter(x => x.ref !== REF), {ref: REF, te, n: 0, body: JSON.stringify({espace: 'affs', ref: REF, client: $('who').value.trim(), dest: $('dest').value, canal, lignes, te, ...(VIA ? {via: VIA} : {}), ...(c ? {compte: c.id, jeton: c.jeton} : {})})}]);
   return new Promise(oui => {
     const ref = REF, fin = r => { const e = lireEnvoi(); if(e && e.ref === ref && r){ e.recu = 1; try { localStorage.setItem('affs-envoi', JSON.stringify(e)); } catch(x) {} } oui(r); };
     setTimeout(() => fin(false), 12000);
@@ -485,7 +491,7 @@ async function envoyer(canal){
   await Promise.race([prevenir(canal), new Promise(r => setTimeout(r, 2500))]);
   enEnvoi = false; b.textContent = lib;
   merci();
-  window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
+  window.location.href = 'https://wa.me/' + numeroWa() + '?text=' + encodeURIComponent(t);
 }
 $('sendGo').addEventListener('click', () => envoyer('WhatsApp'));
 // Confirmation montrée au client quand il revient après son envoi (jusqu'à 24 h, ou jusqu'à ce qu'il la ferme)
@@ -504,7 +510,7 @@ function merci(){
 function merciVu(){ const e = lireEnvoi(); if(e){ e.vu = 1; try { localStorage.setItem('affs-envoi', JSON.stringify(e)); } catch(x) {} } merci(); }
 // La messagerie choisie s'est ouverte à l'envoi ; ce bouton la rouvre si besoin.
 $('merciCpt').addEventListener('click', () => { const e = lireEnvoi(); if(e){ e.vu = 1; try { localStorage.setItem('affs-envoi', JSON.stringify(e)); } catch(x) {} } });
-$('merciWa').addEventListener('click', () => { const e = lireEnvoi(); if(!e) return; window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(e.msg); });
+$('merciWa').addEventListener('click', () => { const e = lireEnvoi(); if(!e) return; window.location.href = 'https://wa.me/' + numeroWa() + '?text=' + encodeURIComponent(e.msg); });
 $('merciMod').addEventListener('click', () => { merciVu(); if(count()) $('cartGo').click(); });
 $('merciNew').addEventListener('click', () => { merciVu(); for(const o of [CART, LOTS]) for(const k of Object.keys(o)) delete o[k]; REF = ''; if($('sheet').classList.contains('on')) fermer(); if(D.gammes.length){ render(); updCart(); } else { try { localStorage.removeItem('affs-devis'); } catch(x) {} } window.scrollTo(0, 0); });
 addEventListener('pageshow', () => { merci(); relancer(); });
@@ -577,7 +583,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-2042';
+const VP='20261231-2050';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
@@ -617,6 +623,7 @@ async function unlock(code, parCompte){
   if(o.exp && Date.now() > o.exp){ try { localStorage.removeItem('affs-code'); } catch(e) {} throw new Error('expired'); }
   EXP = o.exp || null; CODE = c;
   if(o.wa){ WA = String(o.wa).replace(/\D/g, ''); }
+  chercherVia(c);
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
   for(const g of [...D.gammes, ...A]) if(g.photo) g.photo = photoV(g.photo);
   // Client connecté à son compte : le code du stock reste en mémoire, il n'est pas gardé sur l'appareil.

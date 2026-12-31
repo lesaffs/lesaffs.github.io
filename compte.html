@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-2042"></script>
-<script src="qr.js?v=20261231-2042"></script>
-<script src="app.js?v=20261231-2042" async></script>
+<script src="comptes.js?v=20261231-2050"></script>
+<script src="qr.js?v=20261231-2050"></script>
+<script src="app.js?v=20261231-2050" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -178,6 +178,15 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
     <p class="msg info" id="cInfo" role="status" hidden></p>
     <div class="acts"><a class="btn or" href="index.html">Voir le stock</a><a class="btn no" href="pro.html">Espace pro</a></div>
 
+    <!-- Comptes d'équipe : rien ne s'affiche sans le droit, que le service vérifie à chaque demande. -->
+    <section class="bl" id="eq1" hidden><h3>Cartes Club VIP</h3>
+      <div class="pan"><p class="vide" style="margin-bottom:12px">Scannez la carte d'un client pour ajouter son passage. Vous pouvez aussi la scanner avec l'appareil photo du téléphone.</p><a class="btn or" href="scan.html">Scanner une carte</a></div>
+    </section>
+    <section class="bl" id="eq2" hidden><h3>Mon lien</h3>
+      <div class="pan"><p class="vide" style="margin-bottom:8px">Envoyez ce lien à vos clients. Leurs commandes arrivent sur votre WhatsApp et sont enregistrées.</p><p id="rvLien" style="overflow-wrap:anywhere;font-size:15px;font-weight:700;color:var(--gold-l);margin:0"></p><div class="acts" style="margin:10px 0 0"><button class="btn or" type="button" id="rvPart">Partager</button><button class="btn no" type="button" id="rvCop">Copier le lien</button></div><p class="msg info" id="rvMsg" role="status" hidden></p><div class="clubQ" id="rvQ" aria-label="QR de votre lien"></div>
+      <h3 style="margin:18px 0 8px">Commandes de mes clients <small id="rvN"></small></h3><div id="rvCmds"><p class="vide">Chargement…</p></div></div>
+    </section>
+
     <section class="bl"><h3>Ma carte pro</h3>
       <a class="mini" id="cCarte" href="carte.html"><div class="l1"><img src="icons/logo.png" alt=""><div class="ty"><b>LES AFFS</b><span>CARTE PRO</span></div><div class="no">N°<b id="cNo"></b></div></div><div class="n" id="cNomC"></div><div class="ex">Export · Algérie · Maroc · Tunisie</div><span class="ou">Ouvrir ›</span></a>
     </section>
@@ -236,7 +245,35 @@ function montrer(c, info, sans){
   $('chgId').value = c.id;
   $('cInfo').hidden = !info; if(info) dire('cInfo', info, true);
   vue('vCompte'); if(!sans) commandes();
+  equipe();
 }
+// Comptes d'équipe : l'écran suit ce que le service répond pour cette session.
+let RV = '';
+async function equipe(){
+  $('eq1').hidden = COMPTES.equipe() !== 'e1'; $('eq2').hidden = COMPTES.equipe() !== 'e2';
+  const s = await COMPTES.session(); if(!s || s.reseau) return;
+  const e = s.ok ? (s.role || '') : '';
+  $('eq1').hidden = e !== 'e1'; $('eq2').hidden = e !== 'e2';
+  if(e !== 'e2') return;
+  const r = await COMPTES.espace(); if(!r || !r.ok){ if(r && !r.reseau) $('eq2').hidden = true; return; }
+  RV = 'https://lesaffs.github.io/?r=' + r.code; $('rvLien').textContent = RV;
+  try { $('rvQ').innerHTML = window.AFFSQR ? AFFSQR.svg(RV) : ''; } catch(x) { $('rvQ').innerHTML = ''; } $('rvQ').hidden = !$('rvQ').innerHTML;
+  $('rvPart').textContent = typeof navigator.share === 'function' ? 'Partager' : 'Copier le lien'; $('rvCop').hidden = typeof navigator.share !== 'function';
+  const L = r.commandes || []; $('rvN').textContent = L.length ? '(' + L.length + ')' : '';
+  $('rvCmds').innerHTML = L.length ? L.map(c => `<p class="vide" style="margin:0 0 8px;text-align:left"><b>${esc(c.nom)}</b> · ${esc(c.date)}<br>${Number(c.total) || 0} boîte${c.total > 1 ? 's' : ''} · ${esc(c.statut)}</p>`).join('') : '<p class="vide">Aucune commande par votre lien pour le moment.</p>';
+}
+async function rvCopier(){
+  let ok = false;
+  try { if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(RV); ok = true; } } catch(x) {}
+  if(!ok){ try { const ta = document.createElement('textarea'); ta.value = RV; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch(x) {} }
+  dire('rvMsg', ok ? 'Lien copié.' : 'Copie impossible ici : recopiez le lien affiché.', true);
+}
+$('rvCop').addEventListener('click', rvCopier);
+$('rvPart').addEventListener('click', async () => {
+  if(!RV) return;
+  if(typeof navigator.share === 'function'){ try { await navigator.share({title: 'LES AFFS', url: RV}); return dire('rvMsg', 'Partage ouvert.', true); } catch(x) { if(x && x.name === 'AbortError') return dire('rvMsg', 'Partage annulé.', true); } }
+  rvCopier();
+});
 // Carte Club VIP : affichée si elle existe, sinon le bouton pour la créer.
 function club(K){
   $('clubBl').hidden = !K; $('clubNeuf').hidden = !!K;
