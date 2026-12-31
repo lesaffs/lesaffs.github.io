@@ -338,7 +338,7 @@ function extra(){
   if(ns){ ns.hidden = !nw.length; document.getElementById('news').innerHTML = nw.map(g => `<a href="#${esc(g.id)}"><div class="im">${g.photo ? `<img loading="lazy" src="${esc(g.photo)}" alt="${esc(g.nom)}">` : ''}<span class="tag new">Nouveau</span></div><div class="b"><div class="mk">${esc(g.marque || '')}</div><h3>${esc(g.nom)}</h3><div class="s">${allS(g).filter(s => s.q > 0).length} saveurs disponibles</div></div></a>`).join(''); }
   const st = document.getElementById('stats');
   if(st){ const sv = D.gammes.reduce((a, g) => a + allS(g).filter(s => s.q > 0).length, 0); st.hidden = false;
-    st.innerHTML = `<div><b>${D.gammes.length}</b><span>Gammes</span></div><div><b>${sv}</b><span>Saveurs dispo</span></div><div><b>${esc(document.getElementById('date').textContent || '')}</b><span>Mise à jour</span></div>`; }
+    st.innerHTML = `<div><b>${D.gammes.length}</b><span>Gammes</span></div><div><b>${sv}</b><span>Saveurs dispo</span></div><div><b>${esc((ENC && ENC.date) || document.getElementById('date').textContent || '')}</b><span>Dernier mouvement</span></div>`; }
 }
 function render(){
   let shown = 0, total = 0;
@@ -482,6 +482,12 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.qu
 
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 let ENC = null, EXP = null, CODE = '', CIBLE = '';
+function jourStock(d){
+  const p = new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric'}).format(new Date());
+  const n = x => { const m = String(x || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? +(m[3] + m[2] + m[1]) : 0; };
+  return n(d) > n(p) ? d : p;
+}
+setInterval(() => { if(ENC && $('date')) { const j = jourStock(ENC.date); if($('date').textContent !== j) $('date').textContent = j; } }, 60000);
 function allerCible(){ if(!CIBLE) return; const el = document.getElementById(CIBLE); CIBLE = ''; if(el) setTimeout(() => el.scrollIntoView({block: 'start'}), 80); }
 function lockIfExpired(){
   if(EXP && Date.now() > EXP && $('gate').hidden){
@@ -501,7 +507,7 @@ async function actualiser(){
     vuLe = Date.now();
     if(enc.salt && ENC && enc.salt !== ENC.salt){
       const c = CODE, y = scrollY; saveState();
-      ENC = enc; $('date').textContent = enc.date || '';
+      ENC = enc; $('date').textContent = jourStock(enc.date);
       for(const o of [CART, LOTS]) for(const k of Object.keys(o)) delete o[k];
       try { await unlock(c); if($('sheet').classList.contains('on')) updSheet(); scrollTo(0, y); }
       catch(e) { cacher(); D = {gammes: []}; A = []; $('cart').classList.remove('on'); $('main').hidden = true; $('bar').hidden = true; $('vit').hidden = true; $('stats').hidden = true; $('gate').hidden = false; $('err').textContent = 'Le code a changé. Demandez le nouveau code.'; }
@@ -580,7 +586,7 @@ const PRET = (async () => {
   return ENC = await fetch('stock.enc.json', {cache: 'no-store'}).then(r => r.json());
 })();
 PRET.then(async enc => {
-  ENC = enc; $('date').textContent = enc.date || '';
+  ENC = enc; $('date').textContent = jourStock(enc.date);
   if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code précédent a expiré. Demandez le nouveau code à votre interlocuteur LES AFFS.'; }
   const cle = (location.hash.match(/cle=([A-Za-z0-9]+)/) || [])[1];
   CIBLE = (location.hash.match(/^#([a-z0-9-]+)$/) || [])[1] || '';
