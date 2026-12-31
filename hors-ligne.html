@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>LES AFFS – Hors ligne</title>
+<style>
+@font-face{font-family:Poppins;font-weight:400 500;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600 700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0b0b0b;color:#f3ede1;font:16px/1.5 Poppins,system-ui,sans-serif;display:grid;place-items:center;padding:24px max(5vw,16px)}
+main{width:min(100%,440px);background:#faf6ee;color:#1a1712;border-radius:20px;padding:28px 22px;text-align:center;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+main:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#d4a537,#f3d27a)}
+img{width:84px;height:84px;border-radius:50%;background:#0b0b0b}
+.brand{color:#8a6514;font-weight:700;font-size:12px;letter-spacing:.18em;margin-top:10px}
+h1{margin:4px 0 8px;font-size:24px;line-height:1.15}
+p{margin:0 0 10px;color:#5c5346;font-size:15px}
+p b{color:#1a1712}
+button,a.b{display:block;width:100%;min-height:50px;font:700 16px Poppins,system-ui,sans-serif;border-radius:14px;cursor:pointer;margin-top:12px;text-decoration:none;line-height:50px}
+button{background:#0b0b0b;color:#f3d27a;border:0}
+a.b{background:transparent;color:#1a1712;border:2px solid #d4a537;line-height:46px}
+</style>
+</head>
+<body>
+<main>
+  <img src="img/logo.png" alt="LES AFFS" width="84" height="84">
+  <div class="brand">LES AFFS</div>
+  <h1>Vous êtes hors ligne</h1>
+  <p><b>Le stock et les prix n'ont pas pu être rechargés.</b></p>
+  <p>Ils ne s'affichent qu'avec une connexion, pour que vous voyiez toujours les quantités et les prix à jour.</p>
+  <button type="button" id="r">Réessayer</button>
+  <a class="b" href="carte.html">Ma carte pro</a>
+</main>
+<script>
+document.getElementById('r').addEventListener('click', () => location.reload());
+addEventListener('online', () => location.reload());
+</script>
+</body>
+</html>

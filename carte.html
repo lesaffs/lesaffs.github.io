@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr" data-affs-sans-avis>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>LES AFFS – Carte pro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LES AFFS">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="app.js" defer></script>
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500 600;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#1a1712;--mute:#bdb3a0;--gold:#d4a537;--gold-l:#f3d27a;--ivory:#faf6ee;--line:#3a3122}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#f3ede1;font:16px/1.5 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 14px;border-bottom:3px solid var(--gold);background:#000}
+.top img{width:48px;height:48px}
+.top .brand{color:var(--gold-l);font-weight:700;font-size:12px;letter-spacing:.18em}
+.top h1{margin:0;font-size:24px;line-height:1.1;color:#fff;font-weight:700}
+main{width:min(100%,520px);margin:0 auto;padding:22px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+/* la carte, au format carte bancaire (85,6 × 54 mm) */
+.wrap{container-type:inline-size}
+.carte{position:relative;aspect-ratio:85.6/54;border-radius:4.4cqw;padding:5.2cqw;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(212,165,55,.34),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(243,210,122,.12),transparent 60%),linear-gradient(135deg,#1c1a16,#0b0b0b 45%,#000);
+  box-shadow:0 0 0 1px rgba(243,210,122,.55) inset,0 24px 50px rgba(0,0,0,.6),0 0 70px rgba(212,165,55,.16)}
+.carte:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 5.5cqw,rgba(243,210,122,.045) 5.5cqw 5.8cqw)}
+.carte:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.3cqw;background:linear-gradient(90deg,var(--gold),var(--gold-l),var(--gold))}
+.carte .lg{position:absolute;left:5.2cqw;top:5.2cqw;width:17cqw;height:17cqw}
+.carte .ty{position:absolute;left:25.5cqw;top:7.6cqw;line-height:1.15}
+.carte .ty b{display:block;color:#fff;font-size:5.6cqw;font-weight:700;letter-spacing:.01em}
+.carte .ty span{display:block;color:var(--gold-l);font-size:2.9cqw;font-weight:700;letter-spacing:.3em;margin-top:.6cqw}
+.carte .qr{position:absolute;right:5.2cqw;bottom:6.6cqw;width:27cqw;height:27cqw;background:var(--ivory);border-radius:2.4cqw;padding:1.9cqw;box-shadow:0 0 0 1px var(--gold)}
+.carte .qr svg{display:block;width:100%;height:100%}
+.carte .bas{position:absolute;left:5.2cqw;right:36cqw;bottom:6.6cqw}
+.carte .et{color:var(--mute);font-size:2.5cqw;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+.carte .nom{color:var(--gold-l);font-size:5.4cqw;font-weight:700;line-height:1.15;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.4cqw 0 1.4cqw}
+.carte .nom.vide{color:rgba(243,210,122,.45);font-weight:500}
+.carte .nom.long{font-size:4.2cqw}
+.carte .ex{color:#f3ede1;font-size:2.55cqw;font-weight:500;letter-spacing:.04em;white-space:nowrap}
+.carte .id{position:absolute;right:5.2cqw;top:7.9cqw;color:var(--gold-l);font-size:3cqw;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.leg{margin:12px 2px 0;color:var(--mute);font-size:13px;text-align:center}
+label.ch{display:block;margin:22px 0 6px;font-weight:600;font-size:14px;color:#f3ede1}
+input.tx{width:100%;font:500 17px Poppins,system-ui,sans-serif;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--ivory);color:var(--ink)}
+input.tx:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,165,55,.25)}
+.pv{margin:6px 2px 0;color:var(--mute);font-size:12.5px}
+.acts{display:grid;gap:12px;margin-top:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:16px;font:700 17px Poppins,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:0;padding:0 18px;text-align:center}
+.btn.or{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111;box-shadow:0 10px 30px rgba(212,165,55,.25)}
+.btn.no{background:#000;color:var(--gold-l);box-shadow:0 0 0 2px var(--gold) inset}
+.btn.iv{background:var(--ivory);color:var(--ink)}
+.btn[hidden]{display:none}
+.btn svg{width:22px;height:22px;flex:none}
+.aide{margin:8px 2px 0;color:var(--gold-l);font-size:13.5px;text-align:center;min-height:1.4em}
+.al{margin-top:26px;border:1px solid var(--line);border-radius:18px;padding:16px;background:#131210}
+.al[hidden]{display:none}
+.al h2{margin:0 0 4px;font-size:17px;color:#fff}
+.al p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+.al .apv{display:inline-block;background:var(--gold);color:#111;font-weight:700;font-size:11px;letter-spacing:.08em;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.al .lien{background:none;border:0;color:var(--mute);font:500 13.5px Poppins,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0 0}
+footer{color:#8f8676;font-size:12px;text-align:center;margin-top:28px}
+@media print{.top,label.ch,input.tx,.pv,.acts,.aide,.al,footer{display:none}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><img src="icons/logo.png" alt="Logo LES AFFS" width="48" height="48"><div><div class="brand">LES AFFS</div><h1>Carte pro</h1></div></header>
+<main>
+  <div class="wrap"><div class="carte" id="carte" role="img" aria-label="Carte pro LES AFFS">
+    <img class="lg" src="icons/logo.png" alt="">
+    <div class="ty"><b>LES AFFS</b><span>CARTE PRO</span></div>
+    <div class="id" id="cid" hidden></div>
+    <div class="bas"><div class="et">Partenaire professionnel</div><div class="nom vide" id="cnom">Votre nom</div><div class="ex">Export · Algérie · Maroc · Tunisie</div></div>
+    <div class="qr" id="qr"></div>
+  </div></div>
+  <p class="leg">Le QR ouvre le site LES AFFS. Il ne contient aucun code : votre code d'accès reste demandé à l'ouverture.</p>
+
+  <label class="ch" for="nom">Nom affiché sur la carte</label>
+  <input class="tx" id="nom" maxlength="28" autocomplete="organization" placeholder="Votre nom ou votre société">
+  <p class="pv">Votre nom reste sur cet appareil. Rien n'est envoyé.</p>
+
+  <div class="acts">
+    <a class="btn or" href="index.html">Voir le stock</a>
+    <a class="btn no" href="pro.html">Espace pro</a>
+    <button class="btn iv" type="button" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span id="instT">Ajouter à l'écran d'accueil</span></button>
+  </div>
+  <p class="aide" id="aide" role="status"></p>
+
+  <section class="al" id="al" hidden>
+    <span class="apv" id="apv" hidden>APERÇU · NON BRANCHÉ</span>
+    <h2>Alertes LES AFFS</h2>
+    <p id="alP">Nouveauté en stock, promotion qui se termine, commande prête. Rien d'autre.</p>
+    <button class="btn or" type="button" id="alGo" hidden style="width:100%">M'avertir des nouveautés</button>
+    <button class="lien" type="button" id="alMail" hidden>Recevoir plutôt les alertes par e-mail</button>
+    <button class="lien" type="button" id="alStop" hidden>Ne plus recevoir les alertes sur cet appareil</button>
+    <p class="aide" id="alE" role="status" style="text-align:left;margin:8px 0 0"></p>
+  </section>
+
+  <footer>Réservé aux professionnels. Export uniquement : Algérie, Maroc, Tunisie.<br>Interdit aux moins de 18 ans.</footer>
+</main>
+<script>
+{
+/* ── Générateur de QR embarqué (aucune bibliothèque extérieure). Mode octets, correction M, versions 1 à 6. ── */
+const QR = (() => {
+  const BLOCS = [, [10, 1, 16], [16, 1, 28], [26, 1, 44], [18, 2, 32], [24, 2, 43], [16, 4, 27]];   // [octets de correction par bloc, blocs, octets de données par bloc]
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for(let i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x & 256) x ^= 0x11d; }
+  for(let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  function correction(data, n){
+    let g = [1];
+    for(let i = 0; i < n; i++){ const s = new Array(g.length + 1).fill(0); for(let j = 0; j < g.length; j++){ s[j] ^= g[j]; s[j + 1] ^= mul(g[j], EXP[i]); } g = s; }
+    const r = new Array(n).fill(0);
+    for(const d of data){ const f = d ^ r.shift(); r.push(0); for(let j = 0; j < n; j++) r[j] ^= mul(g[j + 1], f); }
+    return r;
+  }
+  function matrice(texte){
+    const oct = Array.from(new TextEncoder().encode(texte));
+    let v = 1; while(v <= 6 && oct.length > BLOCS[v][1] * BLOCS[v][2] - 2) v++;
+    if(v > 6) throw new Error('texte trop long');
+    const [nc, nb, nd] = BLOCS[v], total = nb * nd, bits = [];
+    const pousser = (val, n) => { for(let i = n - 1; i >= 0; i--) bits.push(val >> i & 1); };
+    pousser(4, 4); pousser(oct.length, 8); oct.forEach(o => pousser(o, 8));
+    pousser(0, Math.min(4, total * 8 - bits.length)); while(bits.length % 8) bits.push(0);
+    const mots = []; for(let i = 0; i < bits.length; i += 8) mots.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for(let p = 0xec; mots.length < total; p ^= 0xec ^ 0x11) mots.push(p);
+    const D = [], C = []; for(let b = 0; b < nb; b++){ D.push(mots.slice(b * nd, b * nd + nd)); C.push(correction(D[b], nc)); }
+    const flux = []; for(let i = 0; i < nd; i++) D.forEach(d => flux.push(d[i])); for(let i = 0; i < nc; i++) C.forEach(c => flux.push(c[i]));
+    const n = 17 + 4 * v, M = Array.from({length: n}, () => new Array(n).fill(0)), F = Array.from({length: n}, () => new Array(n).fill(false));
+    const fixe = (x, y, noir) => { if(x >= 0 && y >= 0 && x < n && y < n){ M[y][x] = noir ? 1 : 0; F[y][x] = true; } };
+    for(const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) for(let dy = -4; dy <= 4; dy++) for(let dx = -4; dx <= 4; dx++){ const d = Math.max(Math.abs(dx), Math.abs(dy)); fixe(cx + dx, cy + dy, d !== 2 && d !== 4); }
+    if(v > 1){ const c = n - 7; for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) fixe(c + dx, c + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+    for(let i = 8; i < n - 8; i++){ fixe(i, 6, i % 2 === 0); fixe(6, i, i % 2 === 0); }
+    const format = masque => {
+      let rem = masque; for(let i = 0; i < 10; i++) rem = rem << 1 ^ (rem >> 9) * 0x537;
+      const b = (masque << 10 | rem) ^ 0x5412, bit = i => b >> i & 1;
+      for(let i = 0; i <= 5; i++) fixe(8, i, bit(i));
+      fixe(8, 7, bit(6)); fixe(8, 8, bit(7)); fixe(7, 8, bit(8));
+      for(let i = 9; i < 15; i++) fixe(14 - i, 8, bit(i));
+      for(let i = 0; i < 8; i++) fixe(n - 1 - i, 8, bit(i));
+      for(let i = 8; i < 15; i++) fixe(8, n - 15 + i, bit(i));
+      fixe(8, n - 8, 1);
+    };
+    format(0);
+    let k = 0;
+    for(let droite = n - 1; droite >= 1; droite -= 2){
+      if(droite === 6) droite = 5;
+      for(let vert = 0; vert < n; vert++) for(let j = 0; j < 2; j++){
+        const x = droite - j, y = (droite + 1 & 2) === 0 ? n - 1 - vert : vert;
+        if(!F[y][x]){ M[y][x] = k < flux.length * 8 ? flux[k >> 3] >> (7 - (k & 7)) & 1 : 0; k++; }
+      }
+    }
+    const MASQUES = [(x, y) => (x + y) % 2, (x, y) => y % 2, (x, y) => x % 3, (x, y) => (x + y) % 3, (x, y) => ((x / 3 | 0) + (y / 2 | 0)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+    const appliquer = m => { for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(!F[y][x] && MASQUES[m](x, y) === 0) M[y][x] ^= 1; };
+    const penalite = () => {
+      let p = 0, noirs = 0;
+      const ligne = l => { let s = 0; for(let i = 0, run = 1; i < n; i++){ if(i + 1 < n && l[i + 1] === l[i]) run++; else { if(run >= 5) s += run - 2; run = 1; } }
+        const t = l.join(''); for(const motif of ['10111010000', '00001011101']) for(let i = t.indexOf(motif); i >= 0; i = t.indexOf(motif, i + 1)) s += 40; return s; };
+      for(let y = 0; y < n; y++){ p += ligne(M[y]); p += ligne(M.map(r => r[y])); }
+      for(let y = 0; y < n - 1; y++) for(let x = 0; x < n - 1; x++){ const c = M[y][x]; if(c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+      for(const r of M) for(const c of r) noirs += c;
+      return p + 10 * Math.floor(Math.abs(noirs * 20 - n * n * 10) / (n * n));
+    };
+    let meilleur = 0, min = Infinity;
+    for(let m = 0; m < 8; m++){ appliquer(m); format(m); const p = penalite(); if(p < min){ min = p; meilleur = m; } appliquer(m); }
+    appliquer(meilleur); format(meilleur);
+    return M;
+  }
+  function svg(texte, marge = 2){
+    const M = matrice(texte), n = M.length, t = n + 2 * marge; let d = '';
+    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(M[y][x]) d += `M${x + marge} ${y + marge}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR du site LES AFFS"><path fill="#0b0b0b" d="${d}"/></svg>`;
+  }
+  return {matrice, svg};
+})();
+
+const $ = id => document.getElementById(id);
+const SITE = 'https://lesaffs.github.io/';
+const lire = k => { try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } };
+const noter = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch(e) {} };
+
+/* Identifiant client (facultatif, non secret) : lu dans l'adresse ?c=…, gardé sur l'appareil.
+   Il ne donne accès à rien : le code d'accès est toujours saisi à la main. */
+const BON = /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/;
+let ident = (new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
+if(BON.test(ident)) noter('affs-carte-id', ident); else ident = lire('affs-carte-id');
+if(!BON.test(ident)) ident = '';
+if(ident){ $('cid').textContent = 'N° ' + ident; $('cid').hidden = false; }
+$('qr').innerHTML = QR.svg(ident ? SITE + '?c=' + encodeURIComponent(ident) : SITE);
+
+/* Nom sur la carte : saisi par le client, gardé sur son appareil seulement. */
+function ecrire(v){
+  const n = v.trim().replace(/\s+/g, ' '), c = $('cnom');
+  c.textContent = n || 'Votre nom'; c.classList.toggle('vide', !n); c.classList.toggle('long', n.length > 16);
+}
+let nom = lire('affs-carte-nom');
+if(!nom){ try { nom = (JSON.parse(lire('affs-devis') || 'null') || {}).who || ''; } catch(e) {} }
+$('nom').value = String(nom).slice(0, 28); ecrire($('nom').value);
+$('nom').addEventListener('input', e => { ecrire(e.target.value); noter('affs-carte-nom', e.target.value.trim()); });
+
+/* « Ajouter à l'écran d'accueil » : même logique que le bandeau (app.js). */
+function majInst(){
+  const A = window.AFFSApp, e = A ? A.etat() : 'aucun';
+  $('inst').hidden = e === 'installee';
+  $('instT').textContent = e === 'appli' ? 'Ouvrir dans ' + (/iPad|iPhone|iPod/.test(navigator.userAgent) ? 'Safari' : 'Chrome') + ' pour installer' : 'Ajouter à l\'écran d\'accueil';
+  if(e === 'installee') $('aide').textContent = '';
+}
+$('inst').addEventListener('click', async () => {
+  const r = window.AFFSApp ? await window.AFFSApp.installer() : 'aucun';
+  $('aide').textContent = r === 'aucun' ? 'Ouvrez le menu de votre navigateur, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».' : '';
+  majInst();
+});
+addEventListener('affs-app', majInst);
+
+/* Alertes (brouillon) : la section n'apparaît que si les notifications sont activées dans app.js, ou en aperçu (?apercu=alertes). */
+async function majAlertes(){
+  const N = window.AFFSApp && window.AFFSApp.notif; if(!N) return;
+  const apercu = N.apercu === 'alertes';
+  if(!N.actif && !apercu) return;
+  const e = apercu && !N.actif ? 'a-demander' : await N.etat(), ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  $('apv').hidden = N.actif; $('al').hidden = false;
+  $('alGo').hidden = e !== 'a-demander'; $('alStop').hidden = e !== 'abonne';
+  $('alMail').hidden = !(e === 'refuse' || (e === 'impossible' && !(ios && !window.AFFSApp.installee())));
+  $('alP').textContent = e === 'abonne' ? 'Les alertes sont activées sur cet appareil.' : e === 'impossible' && ios && !window.AFFSApp.installee() ? 'Sur iPhone, les alertes fonctionnent une fois l\'application ajoutée à l\'écran d\'accueil.' : 'Nouveauté en stock, promotion qui se termine, commande prête. Rien d\'autre.';
+}
+$('alGo').addEventListener('click', async () => {
+  const r = await window.AFFSApp.notif.activer();
+  $('alE').textContent = r === 'apercu' ? 'Aperçu : rien n\'est demandé ni envoyé.' : r === 'abonne' ? 'C\'est activé.' : r === 'refuse' ? 'Notifications refusées sur cet appareil.' : r === 'plus-tard' ? '' : 'L\'activation n\'a pas abouti. Réessayez dans un instant.';
+  if(r === 'refuse' && !window.AFFSApp.notif.mailPropose()) window.AFFSApp.notif.secours();
+  majAlertes();
+});
+$('alMail').addEventListener('click', () => window.AFFSApp.notif.secours());
+$('alStop').addEventListener('click', async () => { const r = await window.AFFSApp.notif.desactiver(); $('alE').textContent = r === 'ok' ? 'Alertes arrêtées sur cet appareil.' : ''; majAlertes(); });
+addEventListener('DOMContentLoaded', () => { majInst(); majAlertes(); });
+window.AFFSQR = QR;
+}
+</script>
+</body>
+</html>
