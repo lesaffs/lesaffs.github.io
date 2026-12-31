@@ -26,7 +26,7 @@
 .affs-app .go{flex:none;min-height:46px;font:700 15px Poppins,system-ui,sans-serif;background:#0b0b0b;color:#f3d27a;border:2px solid #d4a537;border-radius:999px;padding:0 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .affs-app .go:active{transform:scale(.97)}
 .affs-app .x,.affs-fiche .x{flex:none;width:36px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
-.affs-fiche{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:flex-end;justify-content:center;font:400 15px/1.4 Poppins,system-ui,sans-serif}
+.affs-fiche{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:rgba(0,0,0,.78);display:flex;align-items:flex-end;justify-content:center;font:400 15px/1.4 Poppins,system-ui,sans-serif}
 .affs-fiche.haut{align-items:flex-start}
 .affs-fiche .bo{position:relative;width:min(100%,460px);background:#0b0b0b;color:#f3ede1;border:1px solid #d4a537;border-radius:22px 22px 0 0;padding:20px 20px calc(64px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.6)}
 .affs-fiche.haut .bo{border-radius:0 0 22px 22px;padding:calc(64px + env(safe-area-inset-top)) 20px 20px}
@@ -40,6 +40,8 @@
 .affs-fiche li .t{flex:1;min-width:0;font-weight:600;font-size:15.5px;line-height:1.3}
 .affs-fiche li .t small{display:block;font-weight:400;font-size:12.5px;color:#5c5346}
 .affs-fiche li svg{flex:none;width:40px;height:40px}
+.affs-fiche li[role=button]{cursor:pointer}
+.affs-fiche p.so.si+ol{margin-top:0}
 .affs-fiche.app .bo{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 .affs-fiche .cp{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-align:center;text-decoration:none;margin-top:4px;font:700 16px Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#f3d27a,#d4a537);color:#111;border:0;border-radius:14px;cursor:pointer}
 .affs-fiche .cp.bis{margin-top:12px;background:#0b0b0b;color:#f3d27a;box-shadow:0 0 0 2px #d4a537 inset}
@@ -54,7 +56,7 @@
 .affs-avis.ok i{background:#3fb950}
 .affs-avis span{flex:1;min-width:0}
 .affs-avis button{flex:none;min-height:36px;font:700 13px Poppins,system-ui,sans-serif;background:#d4a537;color:#111;border:0;border-radius:999px;padding:0 14px;cursor:pointer}
-.affs-notif{position:fixed;inset:0;z-index:95;background:#0b0b0b;color:#f3ede1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) max(7vw,22px) calc(28px + env(safe-area-inset-bottom));font:400 16px/1.5 Poppins,system-ui,sans-serif;overflow:auto}
+.affs-notif{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;background:#0b0b0b;color:#f3ede1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) max(7vw,22px) calc(28px + env(safe-area-inset-bottom));font:400 16px/1.5 Poppins,system-ui,sans-serif;overflow:auto}
 .affs-notif:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#d4a537,#f3d27a,#d4a537)}
 .affs-notif .in{width:min(100%,400px)}
 .affs-notif img{width:112px;height:112px;border-radius:50%;box-shadow:0 0 60px rgba(212,165,55,.35)}
@@ -86,7 +88,7 @@
 
   function el(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html) e.innerHTML = html; return e; }
   function style(){ if(document.getElementById('affs-app-css')) return; const s = el('style'); s.id = 'affs-app-css'; s.textContent = css; document.head.appendChild(s); }
-  function etat(){ return installee() ? 'installee' : INTEGRE && (IOS || ANDROID) ? 'appli' : invite ? 'android' : IOS ? 'ios' : 'aucun'; }
+  function etat(){ return installee() ? 'installee' : INTEGRE && (IOS || ANDROID) ? 'appli' : invite ? 'android' : IOS ? 'ios' : ANDROID ? 'manuel' : 'aucun'; }
   function signaler(){ try { window.dispatchEvent(new CustomEvent('affs-app', {detail: etat()})); } catch(e) {} }
   function reporte(){ try { const t = Number(localStorage.getItem(CLE)); return t > 0 && Date.now() - t < PAUSE; } catch(e) { return false; } }
 
@@ -105,48 +107,99 @@
     const a = e === 'appli';
     bandeau.querySelector('b').textContent = a ? 'Ouvrir dans ' + NAVIG : "Installer l'application";
     bandeau.querySelector('span').textContent = a ? "Pour installer l'application" : 'Gratuit, sans store';
-    bandeau.querySelector('.go').textContent = a ? 'Ouvrir' : 'Installer';
+    bandeau.querySelector('.go').textContent = a ? 'Comment ?' : 'Installer';
     bandeau.hidden = false;
   }
 
-  /* Fiche iPhone / iPad : deux gestes, avec une flèche vers le bouton de Safari. */
-  function ouvrirFiche(){
+  /* Fiche d'installation. Trois cas : navigateur intégré à une application (installation impossible : ouvrir d'abord Safari ou Chrome),
+     iPhone / iPad dans Safari (deux gestes), autre navigateur (menu du navigateur). Chaque bouton répond par un message visible. */
+  function lienPage(){ return location.href.split('#')[0]; }
+  async function copier(t){
+    let ok = false;
+    try { if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); ok = true; } } catch(e) {}
+    if(!ok){ try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; ta.style.fontSize = '16px'; document.body.appendChild(ta); ta.focus(); ta.select(); try { ta.setSelectionRange(0, t.length); } catch(e) {} ok = document.execCommand('copy'); ta.remove(); } catch(e) {} }
+    return ok;
+  }
+  function dire(t){ const e = fiche && fiche.querySelector('.et'); if(e) e.textContent = t; }
+  async function copierLien(){
+    const t = lienPage(), ok = await copier(t);
+    dire(ok ? 'Lien copié. Ouvrez ' + NAVIG + ' et collez-le dans la barre d\'adresse.' : 'Copie impossible ici. Recopiez ce lien dans ' + NAVIG + ' : ' + t);
+    return ok;
+  }
+  // Partager : la feuille de partage du téléphone si elle existe, sinon le lien est copié. Jamais de bouton muet.
+  async function partager(){
+    const t = lienPage();
+    if(typeof navigator.share === 'function'){
+      try { await navigator.share({title: 'LES AFFS', url: t}); dire('Partage ouvert.'); return 'partage'; }
+      catch(e){ if(e && e.name === 'AbortError'){ dire('Partage annulé.'); return 'annule'; } }
+    }
+    return (await copierLien()) ? 'copie' : 'echec';
+  }
+  function ouvrirFiche(mode){
     style();
     if(fiche) fiche.remove();
-    const haut = !INTEGRE && (IPAD || AUTRE);          // bouton Partager en haut à droite
-    const recent = !INTEGRE && !haut && SAFARI >= 26;  // Safari récent : Partager est rangé dans « ••• », en bas à droite
-    let pas;
-    if(INTEGRE) pas = `<li><span class="n">1</span><span class="t">Touchez ••• ou l'icône de partage<small>En haut ou en bas de cet écran, selon l'application</small></span>${IC_POINTS}</li><li><span class="n">2</span><span class="t">Choisissez « Ouvrir dans ${NAVIG} »<small>Ou « Ouvrir dans le navigateur ». L'installation se fait ensuite dans ${NAVIG}.</small></span>${IC_SAFARI}</li>`;
-    else pas = `<li><span class="n">1</span><span class="t">Touchez Partager<small>${haut ? "En haut de l'écran" : recent ? "En bas de l'écran. S'il n'y est pas : touchez d'abord •••" : "En bas de l'écran, au milieu"}</small></span>${recent ? IC_POINTS : ''}${IC_PARTAGER}</li><li><span class="n">2</span><span class="t">Choisissez « Sur l'écran d'accueil »<small>Faites défiler la liste si besoin, puis touchez Ajouter</small></span>${IC_AJOUTER}</li>`;
-    fiche = el('div', 'affs-fiche' + (haut ? ' haut' : ''), `<div class="bo"><button type="button" class="x" aria-label="Fermer">×</button><div class="ti" role="heading" aria-level="2" id="affs-fiche-t">${INTEGRE ? 'Ouvrir dans ' + NAVIG + ' en 2 gestes' : 'Installer LES AFFS en 2 gestes'}</div><p class="so">${INTEGRE ? "L'application LES AFFS s'installe depuis " + NAVIG + ", pas depuis cette application." : "Gratuit, sans store. L'icône LES AFFS s'ajoute à votre écran d'accueil."}</p>${INTEGRE ? `<a class="cp" href="${lienNavig()}">Ouvrir dans ${NAVIG}</a><p class="so si">Si rien ne se passe :</p>` : ''}<ol>${pas}</ol>${INTEGRE ? '<button type="button" class="cp bis">Copier le lien</button><div class="et" role="status"></div>' : `<div class="fl${recent ? ' dr' : ''}">${FLECHE}</div>`}</div>`);
-    if(INTEGRE){ fiche.classList.add('app'); fiche.querySelector('.cp.bis').addEventListener('click', async () => {
-      const t = location.href.split('#')[0]; let ok = false;
-      try { await navigator.clipboard.writeText(t); ok = true; } catch(e) {}
-      if(!ok){ try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch(e) {} }
-      fiche.querySelector('.et').textContent = ok ? 'Lien copié. Collez-le dans ' + NAVIG + '.' : 'Copie impossible : ' + t; }); }
-    fiche.id = 'affs-fiche'; fiche.setAttribute('role', 'dialog'); fiche.setAttribute('aria-modal', 'true'); fiche.setAttribute('aria-labelledby', 'affs-fiche-t');
-    fiche.addEventListener('click', e => { if(e.target === fiche || e.target.closest('.x')) fermerFiche(); });
+    mode = mode || (INTEGRE && (IOS || ANDROID) ? 'integre' : IOS ? 'ios' : 'manuel');
+    const haut = mode === 'ios' && (IPAD || AUTRE);          // bouton Partager en haut à droite
+    const recent = mode === 'ios' && !haut && SAFARI >= 26;  // Safari récent : Partager est rangé dans « ••• », en bas à droite
+    const peutPartager = typeof navigator.share === 'function';
+    let titre, sous, corps;
+    if(mode === 'integre'){
+      titre = 'Ouvrez d\'abord dans ' + NAVIG;
+      sous = "L'installation est impossible depuis cette application. Elle se fait dans " + NAVIG + '.';
+      corps = (ANDROID ? `<a class="cp" data-a="chrome" href="${lienNavig()}">Ouvrir dans Chrome</a><p class="so si">Si rien ne se passe :</p>` : '')
+        + `<button type="button" class="cp${ANDROID ? ' bis' : ''}" data-a="copier">Copier le lien</button>`
+        + `<p class="so si">Puis ouvrez ${NAVIG} et collez le lien dans la barre d'adresse. Autre façon :</p>`
+        + `<ol><li><span class="n">1</span><span class="t">Touchez ••• ou l'icône de partage<small>En haut ou en bas de cet écran, selon l'application</small></span>${IC_POINTS}</li><li><span class="n">2</span><span class="t">Choisissez « Ouvrir dans ${NAVIG} »<small>Ou « Ouvrir dans le navigateur »</small></span>${IC_SAFARI}</li></ol>`
+        + '<div class="et" role="status"></div>';
+    } else if(mode === 'ios'){
+      titre = 'Installer LES AFFS en 2 gestes';
+      sous = "Gratuit, sans store. Sur iPhone, l'installation passe par le bouton Partager de " + (AUTRE ? 'votre navigateur' : 'Safari') + '.';
+      corps = `<ol><li role="button" tabindex="0" data-a="ou"><span class="n">1</span><span class="t">Touchez Partager<small>${haut ? "En haut de l'écran" : recent ? "En bas de l'écran. S'il n'y est pas : touchez d'abord •••" : "En bas de l'écran, au milieu"}</small></span>${recent ? IC_POINTS : ''}${IC_PARTAGER}</li><li role="button" tabindex="0" data-a="ou2"><span class="n">2</span><span class="t">Choisissez « Sur l'écran d'accueil »<small>Faites défiler la liste si besoin, puis touchez Ajouter</small></span>${IC_AJOUTER}</li></ol>`
+        + `<p class="so si">Pas de ligne « Sur l'écran d'accueil » ? La page est ouverte dans une autre application : copiez le lien et collez-le dans Safari.</p>`
+        + '<button type="button" class="cp bis" data-a="copier">Copier le lien</button>'
+        + '<div class="et" role="status"></div>'
+        + `<div class="fl${recent ? ' dr' : ''}">${FLECHE}</div>`;
+    } else {
+      titre = 'Installer LES AFFS';
+      sous = "Gratuit, sans store. L'installation se fait depuis le menu de votre navigateur.";
+      corps = `<ol><li><span class="n">1</span><span class="t">Ouvrez le menu du navigateur<small>Les trois points, en haut à droite de l'écran</small></span>${IC_POINTS}</li><li><span class="n">2</span><span class="t">Choisissez « Installer l'application »<small>Ou « Ajouter à l'écran d'accueil ». Déjà installée ? Ouvrez-la depuis votre écran d'accueil.</small></span>${IC_AJOUTER}</li></ol>`
+        + `<button type="button" class="cp bis" data-a="partager">${peutPartager ? 'Partager le lien' : 'Copier le lien'}</button>`
+        + '<div class="et" role="status"></div>';
+    }
+    fiche = el('div', 'affs-fiche' + (haut ? ' haut' : '') + (mode === 'ios' ? '' : ' app'), `<div class="bo"><button type="button" class="x" aria-label="Fermer">×</button><div class="ti" role="heading" aria-level="2" id="affs-fiche-t">${titre}</div><p class="so">${sous}</p>${corps}</div>`);
+    fiche.id = 'affs-fiche'; fiche.setAttribute('data-mode', mode); fiche.setAttribute('role', 'dialog'); fiche.setAttribute('aria-modal', 'true'); fiche.setAttribute('aria-labelledby', 'affs-fiche-t');
+    fiche.addEventListener('click', e => {
+      if(e.target === fiche || e.target.closest('.x')) return fermerFiche();
+      const c = e.target.closest('[data-a]'); if(!c) return;
+      const a = c.getAttribute('data-a');
+      if(a === 'copier') copierLien();
+      else if(a === 'partager') partager();
+      else if(a === 'chrome') dire('Ouverture de Chrome… Si rien ne se passe, copiez le lien ci-dessous.');
+      else if(a === 'ou') dire(haut ? 'Ce bouton est celui du navigateur : regardez en haut de l\'écran, là où pointe la flèche.' : 'Ce bouton est celui de Safari : regardez tout en bas de l\'écran, là où pointe la flèche.');
+      else if(a === 'ou2') dire('Cette ligne apparaît après avoir touché Partager, dans la liste qui s\'ouvre.');
+    });
     document.body.appendChild(fiche);
     fiche.querySelector('.x').focus();
   }
-  // Android : lien « intent » vers Chrome, avec l'adresse de la page en repli. iPhone : lien Safari (iOS 17 et plus ; certaines applications le bloquent).
+  // Android : lien « intent » vers Chrome, avec l'adresse de la page en repli. Sur iPhone, aucun lien ne peut forcer Safari : on copie le lien.
   function lienNavig(){
-    const u = location.href.split('#')[0];
-    return (ANDROID ? 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end' : 'x-safari-' + u).replace(/"/g, '%22');
+    const u = lienPage();
+    return ('intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end').replace(/"/g, '%22');
   }
   function fermerFiche(){ if(fiche){ fiche.remove(); fiche = null; } }
   document.addEventListener('keydown', e => { if(e.key === 'Escape') fermerFiche(); });
 
+  // Le bouton « Installer » répond toujours : fenêtre d'installation du téléphone si elle existe, sinon la marche à suivre à l'écran.
   async function installer(){
     if(installee()) return 'installee';
-    if(INTEGRE && (IOS || ANDROID)){ ouvrirFiche(); return 'appli'; }
+    if(INTEGRE && (IOS || ANDROID)){ ouvrirFiche('integre'); return 'appli'; }
     if(invite){
-      const p = invite; invite = null;
-      try { p.prompt(); const c = await p.userChoice; if(c && c.outcome === 'accepted'){ if(bandeau) bandeau.hidden = true; signaler(); return 'acceptee'; } } catch(e) {}
+      const p = invite; invite = null; let c = null;
+      try { p.prompt(); c = await p.userChoice; } catch(e) { ouvrirFiche('manuel'); signaler(); return 'fiche'; }
+      if(c && c.outcome === 'accepted'){ if(bandeau) bandeau.hidden = true; signaler(); return 'acceptee'; }
       montrer(); signaler(); return 'refusee';
     }
-    if(IOS){ ouvrirFiche(); return 'fiche'; }
-    return 'aucun';
+    ouvrirFiche(IOS ? 'ios' : 'manuel'); return 'fiche';
   }
 
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; montrer(); signaler(); });
@@ -322,5 +375,5 @@
   // Le bandeau s'affiche dès que la page a un corps, sans attendre les polices ni le reste (sur iPhone en réseau lent, il arrivait trop tard).
   (function attendre(){ if(document.body) depart(); else requestAnimationFrame(attendre); })();
 
-  window.AFFSApp = {etat, installer, installee, notif: {actif: PUSH_ACTIF, apercu: APERCU, possible: pushPossible, etat: etatNotif, activer, desactiver, autoriser: ecranAutoriser, secours: ecranSecours, mailPropose: () => !!lire(N_MAIL)}};
+  window.AFFSApp = {etat, installer, installee, partager, copier, notif: {actif: PUSH_ACTIF, apercu: APERCU, possible: pushPossible, etat: etatNotif, activer, desactiver, autoriser: ecranAutoriser, secours: ecranSecours, mailPropose: () => !!lire(N_MAIL)}};
 })();
