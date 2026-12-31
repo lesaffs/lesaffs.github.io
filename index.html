@@ -201,8 +201,8 @@ body.hascart footer{padding-bottom:90px}
 <div class="stats" id="stats" hidden></div>
 <form class="gate" id="gate" autocomplete="off">
   <h2>Accès clients</h2>
-  <p>Saisissez le code du jour transmis par votre interlocuteur LES AFFS.</p>
-  <input id="code" inputmode="text" placeholder="AFFS-0000" aria-label="Code du jour" required>
+  <p>Saisissez le code d'accès transmis par votre interlocuteur LES AFFS.</p>
+  <input id="code" inputmode="text" placeholder="VOTRE CODE" aria-label="Code d'accès" required>
   <button type="submit" id="go">Voir le stock</button>
   <p class="err" id="err" role="alert"></p>
 </form>
@@ -266,7 +266,8 @@ body.hascart footer{padding-bottom:90px}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const NEW = ['NOUVEL ARRIVAGE', 'RETOUR EN STOCK'];
-let D = {gammes: []}, A = [], brand = 'Toutes', term = '';
+let D = {gammes: []}, A = [], brand = 'Toutes', term = '', NOUV = null;
+const estNouv = g => NOUV ? NOUV.includes(g.id) : (g.etiquettes || []).some(t => /nouv|arrivage/i.test(t));
 const CART = {}, LOTS = {};
 const $ = id => document.getElementById(id);
 let WA = '33745273977';
@@ -332,7 +333,7 @@ function visible(){
 const tagCls = t => /nouv|arrivage|retour/i.test(t) ? 'tag new' : /dispo|imm/i.test(t) ? 'tag dispo' : 'tag';
 const allS = g => g.lots ? g.lots.flatMap(l => l.saveurs) : (g.saveurs || []);
 function extra(){
-  const nw = D.gammes.filter(g => (g.etiquettes || []).some(t => /nouv|arrivage/i.test(t)));
+  const nw = D.gammes.filter(estNouv);
   const ns = document.getElementById('newSec');
   if(ns){ ns.hidden = !nw.length; document.getElementById('news').innerHTML = nw.map(g => `<a href="#${esc(g.id)}"><div class="im">${g.photo ? `<img loading="lazy" src="${esc(g.photo)}" alt="${esc(g.nom)}">` : ''}<span class="tag new">Nouveau</span></div><div class="b"><div class="mk">${esc(g.marque || '')}</div><h3>${esc(g.nom)}</h3><div class="s">${allS(g).filter(s => s.q > 0).length} saveurs disponibles</div></div></a>`).join(''); }
   const st = document.getElementById('stats');
@@ -356,7 +357,7 @@ function render(){
     }
     if(!body) return '';
     shown++; total += Number(g.total) || 0;
-    const tags = (g.etiquettes || []).map(t => `<span class="${tagCls(t)}">${esc(t)}</span>`).join('');
+    const tags = (g.etiquettes || []).filter(t => !/nouv|arrivage/i.test(t) || estNouv(g)).map(t => `<span class="${tagCls(t)}">${esc(t)}</span>`).join('');
     const ph = g.photo ? `<button class="ph" type="button" data-src="${esc(g.photo)}" aria-label="Agrandir la photo ${esc(g.nom)}"><img loading="lazy" src="${esc(g.photo)}" alt="${esc(g.nom)}"></button>` : '';
     return `<article class="card" id="${esc(g.id)}"><div class="media">${ph}<div class="badges">${tags}</div></div><div class="hd"><div class="mk">${esc(g.marque || '')}</div><h3>${esc(g.nom)}</h3><div class="meta"><span class="pill">${Number(g.total)} boîtes</span><span>${allS(g).filter(s => s.q > 0).length} saveurs</span><span class="pill">Boîte de ${FIVE.has(g.id) ? 5 : 10} pcs</span></div></div><ul class="list">${body}</ul></article>`;
   }).join('');
@@ -480,12 +481,13 @@ $('lb').addEventListener('click', closeLb);
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.querySelector('#lb.on,#sheet.on')) fermer(); });
 
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-let ENC = null, EXP = null, CODE = '';
+let ENC = null, EXP = null, CODE = '', CIBLE = '';
+function allerCible(){ if(!CIBLE) return; const el = document.getElementById(CIBLE); CIBLE = ''; if(el) setTimeout(() => el.scrollIntoView({block: 'start'}), 80); }
 function lockIfExpired(){
   if(EXP && Date.now() > EXP && $('gate').hidden){
     try { localStorage.removeItem('affs-code'); } catch(e) {}
     D = {gammes: []}; A = []; $('main').hidden = true; $('bar').hidden = true; $('vit').hidden = true; $('gate').hidden = false;
-    $('err').textContent = 'Ce code a expiré. Demandez le code du jour.';
+    $('err').textContent = 'Ce code a expiré. Demandez le nouveau code à votre interlocuteur LES AFFS.';
   }
 }
 setInterval(lockIfExpired, 30000);
@@ -550,12 +552,12 @@ async function unlock(code){
   D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: c, exp: EXP})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render(); restoreState(); vitrine();
+  chips(); arrivals(); render(); restoreState(); vitrine(); allerCible();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';
   try { await PRET; await unlock($('code').value); }
-  catch(err) { $('err').textContent = ENC ? 'Code incorrect ou expiré. Demandez le code du jour.' : 'Le stock n\'a pas pu être chargé. Réessayez.'; }
+  catch(err) { $('err').textContent = ENC ? 'Code incorrect ou expiré. Demandez votre code à votre interlocuteur LES AFFS.' : 'Le stock n\'a pas pu être chargé. Réessayez.'; }
   $('go').disabled = false; $('go').textContent = 'Voir le stock';
 });
 async function ownerUnlock(){
@@ -573,13 +575,15 @@ async function ownerUnlock(){
 /* Bandeau des promos : date de fin et compte à rebours. Disparaît tout seul à la fin. */
 (()=>{const FIN=1799017199000,b=document.getElementById('promo'),c=document.getElementById('promoR'),z=n=>String(n).padStart(2,'0');
 const t=()=>{const r=FIN-Date.now();if(r<=0){b.hidden=true;return clearInterval(i)}const s=Math.floor(r/1000),j=Math.floor(s/86400);c.textContent='Reste '+(j?j+' j ':'')+z(Math.floor(s%86400/3600))+' h '+z(Math.floor(s%3600/60))+' min '+z(s%60)+' s';b.hidden=false};const i=setInterval(t,1000);t()})();
+fetch('vitrine.json', {cache: 'no-store'}).then(r => r.json()).then(v => { if(Array.isArray(v.nouveau)){ NOUV = v.nouveau; if(D.gammes.length) render(); } }).catch(() => {});
 const PRET = (async () => {
   return ENC = await fetch('stock.enc.json', {cache: 'no-store'}).then(r => r.json());
 })();
 PRET.then(async enc => {
   ENC = enc; $('date').textContent = enc.date || '';
-  if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
+  if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code précédent a expiré. Demandez le nouveau code à votre interlocuteur LES AFFS.'; }
   const cle = (location.hash.match(/cle=([A-Za-z0-9]+)/) || [])[1];
+  CIBLE = (location.hash.match(/^#([a-z0-9-]+)$/) || [])[1] || '';
   if(location.hash){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} }
   if(cle){ try { await unlock(cle); return; } catch(e) { $('err').textContent = 'Ce lien ne marche pas. Saisissez votre code.'; } }
   let saved = null;
