@@ -40,8 +40,8 @@
   }, true);
 })();
 </script>
-<script src="comptes.js?v=20261231-2025"></script>
-<script src="app.js?v=20261231-2025" async></script>
+<script src="comptes.js?v=20261231-2035"></script>
+<script src="app.js?v=20261231-2035" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -241,7 +241,7 @@ body.hascart footer{padding-bottom:90px}
   <button type="button" id="go">Voir le stock</button>
   <p class="err" id="err" role="alert"></p>
   <a id="cptGate" class="cpt" href="compte.html">Connexion à mon compte</a>
-  <p id="ver" style="margin:14px 0 0;font-size:11px;color:#9a9285">Version 20261231-2025</p>
+  <p id="ver" style="margin:14px 0 0;font-size:11px;color:#9a9285">Version 20261231-2035</p>
 </form>
 <section id="vit" hidden aria-label="Nos gammes en stock"><div class="v-in"><div class="v-tx" id="vTx"></div><div class="v-st" id="vSt"></div></div>
   <div class="v-ct"><button type="button" id="vPrev" aria-label="Gamme précédente">‹</button><button type="button" id="vPl" aria-label="Mettre en pause">❚❚</button><i id="vBar"></i><button type="button" id="vNext" aria-label="Gamme suivante">›</button></div></section>
@@ -577,7 +577,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-2025';
+const VP='20261231-2035';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){

@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-2025"></script>
-<script src="app.js?v=20261231-2025" async></script>
+<script src="comptes.js?v=20261231-2035"></script>
+<script src="app.js?v=20261231-2035" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{--bg:#0b0b0b;--card:#faf6ee;--ink:#1a1712;--mute:#5c5346;--line:#e4dccb;--gold:#d4a537;--gold-l:#f3d27a;--ivory:#f3ede1}
@@ -90,7 +90,7 @@ const $=id=>document.getElementById(id);
 $('d').textContent=ENC.date;
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const eur=v=>v==null?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-const VP='20261231-2025';
+const VP='20261231-2035';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function unlock(code,parCompte){
   const c=code.replace(/\s+/g,'').toUpperCase();
