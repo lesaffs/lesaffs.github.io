@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1545"></script>
-<script src="app.js?v=20261231-1545" async></script>
+<script src="comptes.js?v=20261231-1558"></script>
+<script src="app.js?v=20261231-1558" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
@@ -557,7 +557,7 @@ setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
 // Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
-const VP='20261231-1545';
+const VP='20261231-1558';
 const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
@@ -641,13 +641,19 @@ PRET.then(async enc => {
   if(cle){ try { await unlock(cle); return; } catch(e) { $('err').textContent = 'Ce lien ne marche pas. Saisissez votre code.'; } }
   if(CPT && CPT.jeton()){
     // Connexion gardée sur l'appareil : le service confirme la session et remet de quoi lire le stock.
-    $('go').disabled = true; $('go').textContent = 'Ouverture de votre compte…';
+    // La case du code reste utilisable pendant ce temps : un code tapé ouvre le stock tout de suite, sans attendre le compte.
     const s = await CPT.session();
-    $('go').disabled = false; $('go').textContent = 'Voir le stock';
-    if(s && s.ok){ MOI_C = s; if(s.code){ try { await unlock(s.code, true); return; } catch(e) {} } }
-    else if(s && s.reseau) $('err').textContent = 'Votre compte n\'a pas pu être joint. Vérifiez votre connexion, ou saisissez votre code.';
-    else { location.replace('compte.html?m=session'); return; }
+    if(s && s.ok){ MOI_C = s; if(s.code && !$('gate').hidden){ try { await unlock(s.code, true); return; } catch(e) {} } if(s.code) return; }
+    else if(s && s.reseau){ if(!$('gate').hidden) $('err').textContent = 'Votre compte n\'a pas pu être joint. Vérifiez votre connexion, ou saisissez votre code.'; }
+    else {
+      // Session finie : on reste sur cette page, jamais de renvoi qui efface ce que le client tape. Le code tapé entre-temps est regardé de nouveau.
+      $('cptLien').textContent = 'Connexion'; $('cptGate').textContent = 'Connexion à mon compte';
+      if($('gate').hidden){ try { localStorage.setItem('affs-code', JSON.stringify({date: ENC.date, code: CODE, exp: EXP})); } catch(e) {} return; }
+      $('err').textContent = 'Votre session a pris fin. Saisissez votre code, ou reconnectez-vous à votre compte.';
+      return;
+    }
   }
+  if($('gate').hidden) return;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('affs-code') || 'null'); } catch(e) {}
   if(saved && saved.code && !(saved.exp && Date.now() > saved.exp)){ try { await unlock(saved.code); return; } catch(e) { try { localStorage.removeItem('affs-code'); } catch(x) {} } }
