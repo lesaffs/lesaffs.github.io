@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-0915"></script>
-<script src="app.js?v=20261231-0915" async></script>
+<script src="comptes.js?v=20261231-0918"></script>
+<script src="app.js?v=20261231-0918" async></script>
 <style>@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(polices/poppins-600.woff2) format("woff2")}@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(polices/poppins-700.woff2) format("woff2")}</style>
 <style>
-:root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:#ffffff;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
+:root{color-scheme:light;--page:#F6F3EC;--card:#ffffff;--ink:#1A1712;--mute:#6B6253;--line:#E8E0CF;--gold:#D4A537;--gold-l:#F3D27A;--gold-t:#8A6514;--hero:#0B0B0B;--glow:#D4A537;--photo:transparent;--on-gold:#111111;--ivory:#f3ede1;--bg:#F6F3EC}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:150px}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -82,7 +82,7 @@ h2 small{font-size:13px;color:var(--mute);font-weight:500}
 .card .ph{background:transparent;border:0;padding:0;cursor:zoom-in;display:block;width:100%}
 .card .ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:14px;transition:transform .35s}
 .card:hover .ph img{transform:scale(1.04)}
-.badges{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.badges{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
 .card .hd{padding:14px 16px 8px}
 .card .mk{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-t)}
 .card h3{margin:2px 0 0;font-size:19px;line-height:1.2;letter-spacing:-.01em}
@@ -106,7 +106,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;bor
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:24px max(5vw,16px) 36px;background:var(--card)}
 footer b{color:var(--ink)}
-.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:20;padding:16px;cursor:zoom-out}
+.lb{position:fixed;inset:0;background:rgba(246,243,236,.97);display:none;align-items:center;justify-content:center;z-index:20;padding:16px;cursor:zoom-out}
 .lb.on{display:flex}
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
 .lb .x{position:absolute;top:12px;right:14px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--gold);background:var(--hero);color:#fff;font-size:22px;cursor:pointer}
@@ -140,7 +140,7 @@ footer b{color:var(--ink)}
 .v-it{position:absolute;left:50%;bottom:66px;height:300px;width:0;display:flex;justify-content:center;align-items:flex-end;opacity:0;transform:translateX(var(--x,0)) scale(.5);transform-origin:50% 100%;transition:transform .9s cubic-bezier(.22,.75,.2,1),opacity .9s;pointer-events:none}
 .v-it img{height:100%;width:auto;max-width:none;flex:none;border-radius:16px;border:1px solid rgba(243,210,122,.55);background:#fff;box-shadow:0 18px 34px rgba(0,0,0,.55)}
 .v-it.lg img{height:74%}
-.v-it.dt img{border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 16px 18px rgba(0,0,0,.55))}
+.v-it.dt img{border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 16px rgba(243,210,122,.38)) drop-shadow(0 16px 18px rgba(0,0,0,.55))}
 .v-it.on{opacity:1;transform:none}
 .v-it.sd{opacity:.28;transform:translateX(var(--x)) scale(.58)}
 .v-it.on img{animation:v-fl 6s ease-in-out infinite}
@@ -553,16 +553,15 @@ async function actualiser(){
 setInterval(actualiser, 300000);
 document.addEventListener('visibilitychange', actualiser);
 document.addEventListener('visibilitychange', lockIfExpired);
-// Photos : version dans l'adresse, pour ne jamais revoir une ancienne image
-const VP='20261231-0915';
-const photoV = p => /^img\//.test(p) ? p.split('?')[0] + '?v=' + VP : p;
+// Photos : toujours la version détourée (.webp, sans fond), avec la version dans l'adresse pour ne jamais revoir une ancienne image
+const VP='20261231-0918';
+const photoV = p => /^img\//.test(p) ? p.split('?')[0].replace(/\.jpg$/, '.webp') + '?v=' + VP : p;
 let vOn = false;
 function vitrine(){
   const L = D.gammes.filter(g => g.photo && allS(g).some(s => s.q > 0)), N = L.length;
   $('vit').hidden = N < 2; if(N < 2 || vOn) return; vOn = true;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let cur = 0, play = !calm, timer = 0, wait = 0;
-  const DET = ['alfakher-40k', 'alfakher-50k-hypermax-prime', 'jnr-lion-king-42k-legal'];   // gammes qui ont une photo du produit seul, détourée
-  $('vSt').innerHTML = L.map(g => DET.includes(g.id) ? `<div class="v-it dt"><img data-v="img/vitrine/${esc(g.id)}.webp?v=${VP}" alt=""></div>` : `<div class="v-it"><img data-v="${esc(g.photo)}" alt=""></div>`).join('');
+  $('vSt').innerHTML = L.map(g => `<div class="v-it dt"><img data-v="${esc(g.photo)}" alt=""></div>`).join('');
   const it = [...$('vSt').children];
   it.forEach(e => e.firstChild.addEventListener('load', ev => { const m = ev.target; e.classList.toggle('lg', !e.classList.contains('dt') && m.naturalWidth > m.naturalHeight * 1.15); }));
   function text(){ const g = L[cur], n = new Set(allS(g).filter(s => s.q > 0).map(s => s.n)).size; $('vTx').innerHTML = `<div class="mk">${esc(g.marque || '')}</div><div class="nm">${esc(g.nom)}</div><p class="sv">${n} saveur${n > 1 ? 's' : ''} en stock</p><button type="button" data-vg="${esc(g.id)}">Voir les saveurs</button>`; }

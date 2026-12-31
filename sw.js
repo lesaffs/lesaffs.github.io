@@ -1,7 +1,7 @@
 /* LES AFFS – service worker.
    Règle : le cache ne sert que de secours hors ligne. Tout part d'abord sur le réseau.
    Le stock, l'Espace pro et les envois de devis ne sont JAMAIS servis depuis le cache. */
-const VERSION = '20261231-0915';
+const VERSION = '20261231-0918';
 const CACHE = 'affs-coquille-' + VERSION;
 const COQUILLE = [
   'index.html', 'carte.html', 'compte.html', 'hors-ligne.html', 'app.js', 'comptes.js', 'manifest.webmanifest',
