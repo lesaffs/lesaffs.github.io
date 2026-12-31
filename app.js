@@ -211,7 +211,8 @@
     if(INTEGRE && (IOS || ANDROID)){ ouvrirFiche('integre'); return 'appli'; }
     if(invite){
       const p = invite; invite = null; let c = null;
-      try { p.prompt(); c = await p.userChoice; } catch(e) { ouvrirFiche('manuel'); signaler(); return 'fiche'; }
+      // Si le téléphone refuse d'ouvrir sa fenêtre d'installation, la marche à suivre s'affiche à la place : jamais de bouton muet.
+      try { await p.prompt(); c = await p.userChoice; } catch(e) { ouvrirFiche('manuel'); signaler(); return 'fiche'; }
       if(c && c.outcome === 'accepted'){ if(bandeau) bandeau.hidden = true; signaler(); return 'acceptee'; }
       montrer(); signaler(); return 'refusee';
     }
