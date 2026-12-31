@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1612"></script>
-<script src="qr.js?v=20261231-1612"></script>
-<script src="app.js?v=20261231-1612" async></script>
+<script src="comptes.js?v=20261231-1645"></script>
+<script src="qr.js?v=20261231-1645"></script>
+<script src="app.js?v=20261231-1645" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -213,7 +213,7 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
   <footer>Réservé aux professionnels. Export uniquement : Algérie, Maroc, Tunisie.<br>Interdit aux moins de 18 ans.</footer>
 </main>
 <script>
-{
+(function(){
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VUES = ['vCharge', 'vAttente', 'vEntrer', 'vCreer', 'vNeuf', 'vCompte'];
@@ -386,7 +386,7 @@ $('sortir').addEventListener('click', sortir); $('sortirH').addEventListener('cl
   else if(r && r.reseau){ dire('cInfo', 'Hors ligne : vos informations seront mises à jour au retour du réseau.', true); $('cmds').innerHTML = '<p class="vide">Vos commandes s\'afficheront au retour du réseau.</p>'; }
   else dehors();
 })();
-}
+})();
 </script>
 </body>
 </html>

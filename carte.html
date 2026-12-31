@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1612"></script>
+<script src="comptes.js?v=20261231-1645"></script>
 <script>/* La carte pro est personnelle : sans connexion, on va à la page Connexion. */
 if(typeof COMPTES_ACTIF !== 'undefined' && COMPTES_ACTIF && !COMPTES.lire()) location.replace('compte.html?m=carte');</script>
-<script src="app.js?v=20261231-1612" async></script>
+<script src="app.js?v=20261231-1645" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500 600;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -110,7 +110,7 @@ footer{color:#8f8676;font-size:12px;text-align:center;margin-top:28px}
   <footer>Réservé aux professionnels. Export uniquement : Algérie, Maroc, Tunisie.<br>Interdit aux moins de 18 ans.</footer>
 </main>
 <script>
-{
+(function(){
 /* ── Générateur de QR embarqué (aucune bibliothèque extérieure). Mode octets, correction M, versions 1 à 6. ── */
 const QR = (() => {
   const BLOCS = [, [10, 1, 16], [16, 1, 28], [26, 1, 44], [18, 2, 32], [24, 2, 43], [16, 4, 27]];   // [octets de correction par bloc, blocs, octets de données par bloc]
@@ -253,7 +253,7 @@ $('alMail').addEventListener('click', () => window.AFFSApp.notif.secours());
 $('alStop').addEventListener('click', async () => { const r = await window.AFFSApp.notif.desactiver(); $('alE').textContent = r === 'ok' ? 'Alertes arrêtées sur cet appareil.' : ''; majAlertes(); });
 addEventListener('DOMContentLoaded', () => { majInst(); majAlertes(); });
 window.AFFSQR = QR;
-}
+})();
 </script>
 </body>
 </html>
