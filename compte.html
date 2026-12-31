@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="LES AFFS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="comptes.js?v=20261231-1445"></script>
-<script src="app.js?v=20261231-1445" async></script>
+<script src="comptes.js?v=20261231-1500"></script>
+<script src="app.js?v=20261231-1500" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -67,6 +67,8 @@ section.bl>h3:before{content:"";width:5px;height:18px;border-radius:3px;backgrou
 section.bl>h3 small{margin-left:auto;font-size:13px;font-weight:500;color:var(--mute)}
 .pan{background:var(--carte);border:1px solid var(--line);border-radius:18px;padding:16px}
 .vide{margin:0;color:var(--mute);font-size:14.5px}
+.clubN{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.clubN b{color:var(--gold-l);font-size:15px;letter-spacing:.06em;margin-right:10px}
+.clubC{margin:0 0 6px;font-size:16px}.clubC b{font-size:30px;font-weight:800;color:var(--gold-l);margin-right:6px}
 /* petite carte pro */
 .mini{position:relative;display:block;text-decoration:none;border-radius:18px;padding:18px 18px 16px;overflow:hidden;isolation:isolate;color:#fff;
   background:radial-gradient(120% 90% at 100% 0%,rgba(212,165,55,.34),transparent 55%),linear-gradient(135deg,#1c1a16,#0b0b0b 45%,#000);box-shadow:0 0 0 1px rgba(243,210,122,.55) inset}
@@ -155,6 +157,10 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
       <a class="mini" id="cCarte" href="carte.html"><div class="l1"><img src="icons/logo.png" alt=""><div class="ty"><b>LES AFFS</b><span>CARTE PRO</span></div><div class="no">N°<b id="cNo"></b></div></div><div class="n" id="cNomC"></div><div class="ex">Export · Algérie · Maroc · Tunisie</div><span class="ou">Ouvrir ›</span></a>
     </section>
 
+    <section class="bl" id="clubBl" hidden><h3>Ma carte <span id="clubP">Club VIP</span></h3>
+      <div class="pan"><p class="clubN">N° <b id="clubNo"></b><span id="clubNiv"></span></p><p class="clubC"><b id="clubNb"></b> <span id="clubU"></span></p><p class="vide" id="clubS"></p></div>
+    </section>
+
     <section class="bl"><h3>Mes commandes <small id="cmdN"></small></h3>
       <div class="pan" id="cmds"><p class="vide">Chargement…</p></div>
     </section>
@@ -207,6 +213,8 @@ async function commandes(){
   const r = await COMPTES.commandes();
   if(r.reseau){ $('cmds').innerHTML = '<p class="vide">Vos commandes n\'ont pas pu être chargées. <a href="" style="color:var(--gold-l)">Réessayer</a></p>'; return; }
   if(!r.ok) return dehors();
+  const K = r.club && r.club.no ? r.club : null; $('clubBl').hidden = !K;
+  if(K){ const n = Number(K.n) || 0; $('clubP').textContent = K.programme || 'Club VIP'; $('clubNo').textContent = K.no; $('clubNiv').textContent = K.niveau ? 'Niveau ' + K.niveau : ''; $('clubNb').textContent = n; $('clubU').textContent = 'commande' + (n > 1 ? 's' : '') + ' sur votre carte'; $('clubS').textContent = K.dans > 0 && K.quoi ? 'Encore ' + Number(K.dans) + ' commande' + (K.dans > 1 ? 's' : '') + ' : ' + K.quoi.charAt(0).toLowerCase() + K.quoi.slice(1) + '.' : ''; }
   const L = r.commandes || [];
   $('cmdN').textContent = L.length ? L.length + ' commande' + (L.length > 1 ? 's' : '') : '';
   $('cmds').innerHTML = L.length ? L.map(c => {
