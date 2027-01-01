@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0b">
+<title>LES AFFS – Terrain</title>
+<link rel="icon" href="icons/icon-192-v2.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-v2.png">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--carte:#17140f;--mute:#c4baa7;--gold:#d4a537;--gold-l:#f3d27a;--ivory:#f6f3ec;--line:#3a3122;--ok:#2ea043;--ok-l:#7ee2a0;--or:#ffb454;--no:#ff8a80}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ivory);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #6ea8ff;outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:3px solid var(--gold)}
+header img{width:38px;height:38px;border-radius:50%}
+header b{font-size:20px;flex:1}
+header a{color:var(--gold-l);font-size:15px;padding:12px 4px}
+main{width:min(100%,560px);margin:0 auto;padding:14px 14px calc(150px + env(safe-area-inset-bottom))}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+nav button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:transparent;font-weight:700}
+nav button[aria-current=page]{background:var(--gold-l);border-color:var(--gold-l);color:#111}
+.c{background:var(--carte);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.c.vif{border:2px solid var(--gold)}
+h1{font-size:26px;line-height:1.15;margin:0 0 4px}
+h2{font-size:22px;line-height:1.2;margin:0}
+h3{font-size:17px;margin:18px 0 8px;color:var(--gold-l)}
+p{margin:0 0 8px}
+.s{color:var(--mute);font-size:15px;margin:0}
+.row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.nb{font-size:20px;font-weight:700;white-space:nowrap}
+.et{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700;background:#2a251c}
+.et.pause{background:#4a3510;color:#ffdca3}.et.manque{background:#5c1a14;color:#ffd2cc}.et.prete{background:#12401f;color:#b9f3c9}.et.non{background:#5c1a14;color:#ffd2cc}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:12px;padding:8px 14px;border:0;border-radius:15px;font-weight:700;font-size:18px;text-align:center;text-decoration:none}
+.b.or{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#111}
+.b.ok{background:var(--ok);color:#fff}
+.b.no{background:transparent;color:var(--gold-l);box-shadow:0 0 0 2px var(--gold) inset}
+.b.ro{background:#b3261e;color:#fff}
+.b:disabled{background:#2a2722;color:#8f8778;box-shadow:none;cursor:default}
+label.t{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],textarea,select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:#f6f3ec;color:#1a1712;font-size:17px}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+.bas{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,#0b0b0b00,#0b0b0b 22%);padding:26px 14px calc(12px + env(safe-area-inset-bottom));z-index:3}
+.bas>div{width:min(100%,560px);margin:0 auto}
+.bas .b{margin-top:8px}
+.jauge{height:12px;border-radius:99px;background:#2a251c;overflow:hidden;margin:8px 0 2px}
+.jauge i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+/* lignes à cocher */
+.co{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+.co .k{flex:1;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 14px;border-radius:15px;border:2px solid var(--line);background:#1d1912;text-align:left;font-size:19px;font-weight:600}
+.co .k i{flex:none;width:34px;height:34px;border-radius:10px;border:3px solid var(--mute);display:grid;place-items:center;font-style:normal;font-size:22px;line-height:1;color:transparent}
+.co .k span{flex:1}.co .k b{font-size:22px;white-space:nowrap}
+.co .k[aria-checked=true]{background:#123a1e;border-color:var(--ok)}
+.co .k[aria-checked=true] i{background:var(--ok);border-color:var(--ok);color:#fff}
+.co .mq{flex:none;width:84px;border-radius:15px;border:2px solid var(--line);background:transparent;font-size:14px;font-weight:700;color:var(--mute)}
+.co.m .mq{background:#b3261e;border-color:#b3261e;color:#fff}.co.m .k{opacity:.6}
+/* lignes lues */
+.li{border:2px solid var(--line);border-left-width:8px;border-radius:15px;padding:10px 12px;margin-bottom:8px;background:#1d1912}
+.li.vert{border-left-color:var(--ok)}.li.orange{border-color:var(--or)}.li.rouge{border-color:var(--no)}
+.li .h{display:flex;align-items:center;gap:8px}.li .h b{flex:1;font-size:18px;line-height:1.25}
+.li .q{display:flex;align-items:center;gap:2px;flex:none}
+.li .q button,.li .x{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#2a251c;font-size:22px;font-weight:700;padding:0}
+.li .q span{min-width:34px;text-align:center;font-size:20px;font-weight:700}
+.li .x{background:transparent;color:var(--mute)}
+.li .br{font-size:14px;color:var(--mute);margin:2px 0 0}
+.li .er{color:var(--no);font-weight:700;margin:6px 0 0;font-size:15px}.li.orange .er{color:var(--or)}
+.ch{display:grid;gap:8px;margin-top:8px}
+.ch button{min-height:52px;border-radius:13px;border:2px solid var(--or);background:transparent;padding:6px 12px;text-align:left;font-weight:600;font-size:16px}
+.ch button small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.ch button:disabled{opacity:.45;border-color:var(--line)}
+.ch .au{border-style:dashed;border-color:var(--mute)}
+.an{display:flex;gap:10px;align-items:center;border-radius:13px;padding:10px 12px;margin-bottom:8px;background:#12401f;color:#d5fbe0}
+.an.ko{background:#5c1a14;color:#ffe2de}.an span{flex:1}.an button{min-height:44px;border-radius:10px;border:1px solid #ffffff55;background:transparent;padding:0 12px;font-size:14px}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(120px + env(safe-area-inset-bottom));max-width:532px;margin:auto;padding:14px 16px;border-radius:15px;background:#f6f3ec;color:#1a1712;font-weight:600;z-index:6}
+#msg.ko{background:#b3261e;color:#fff}
+#voile{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;font-weight:700;font-size:18px;padding:30px;text-align:center}
+.photo{text-align:center}.photo .gr{font-size:40px;font-weight:800;line-height:1.1;margin:6px 0}.photo .re{font-size:30px;font-weight:700;color:var(--gold-l);margin:0}.photo .to{font-size:34px;font-weight:800;margin:6px 0 0}
+ol{margin:12px 0 0;padding-left:24px;text-align:left}ol li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header><img src="icons/logo.png" alt=""><b>Terrain</b><a href="compte.html">Mon compte</a></header>
+<main>
+  <section class="c" id="refus" hidden><h2 id="rT"></h2><p class="s" id="rP" style="margin-top:8px"></p><a class="b or" href="compte.html">Aller à la connexion</a></section>
+  <div id="app" hidden>
+    <nav aria-label="Écrans"><button type="button" id="oF" aria-current="page">À faire</button><button type="button" id="oN">Nouvelle liste</button></nav>
+    <div id="vue"></div>
+  </div>
+  <p class="s" id="ch">Ouverture…</p>
+</main>
+<div class="bas" id="bas" hidden><div id="basI"></div></div>
+<div id="msg" role="status" aria-live="polite" hidden></div>
+<div id="voile" role="status" hidden>Enregistrement…</div>
+<script src="comptes.js?v=20270101-2105"></script>
+<script src="lecture.js?v=20270101-2105"></script>
+<script>
+/* Écran de l'équipe. Le service vérifie le droit du compte à chaque demande. Il ne donne ici ni prix, ni montant, ni numéro de client.
+   Rien ne sort du stock d'ici : on met de côté, on prépare, on marque. */
+(function(){
+'use strict';
+var $ = function(i){ return document.getElementById(i); };
+var D = null, V = 'faire', prep = '', occupe = false, tm = 0, aff = '';
+var CLE = 'affs-terrain';
+var M = {lignes: [], ann: [], client: '', vers: '', texte: '', textes: '', total: null, cle: '', fige: false, co: {}};
+try { var vu = JSON.parse(localStorage.getItem(CLE) || 'null'); if(vu && vu.lignes) for(var z in M) if(vu[z] !== undefined) M[z] = vu[z]; } catch(e) {}
+function garder(){ try { localStorage.setItem(CLE, JSON.stringify(M)); } catch(e) {} }
+function h(t, p){ var e = document.createElement(t), k = [].slice.call(arguments, 2); for(var n in p || {}){ if(n === 'on') e.addEventListener('click', p.on); else if(n === 'class') e.className = p[n]; else if(n.indexOf('on') === 0) e[n] = p[n]; else if(p[n] === true) e.setAttribute(n, ''); else if(p[n] !== false && p[n] != null) e.setAttribute(n, p[n]); } k.forEach(function(x){ if(x == null || x === false) return; if(Array.isArray(x)) x.forEach(function(y){ if(y) e.appendChild(y); }); else e.appendChild(typeof x === 'object' ? x : document.createTextNode(x)); }); return e; }
+function U(n){ return n + ' boîte' + (n > 1 ? 's' : ''); }
+function dire(t, ko, ms){ $('msg').textContent = t; $('msg').className = ko ? 'ko' : ''; $('msg').hidden = false; clearTimeout(tm); tm = setTimeout(function(){ $('msg').hidden = true; }, ms || (ko ? 8000 : 3500)); }
+function cleNeuve(){ var a = new Uint8Array(12); crypto.getRandomValues(a); return Date.now().toString(36) + Array.prototype.map.call(a, function(x){ return (x % 36).toString(36); }).join(''); }
+function nomG(g){ var x = D.stock.filter(function(s){ return s.g === g; })[0]; return x ? x.nom : g; }
+function dispo(g, s){ var x = D.stock.filter(function(y){ return y.g === g; })[0], i = x && x.i.filter(function(y){ return y[0] === s; })[0]; return i ? i[1] : 0; }
+function cmd(id){ return D.cmd.filter(function(c){ return c.id === id; })[0]; }
+function enCours(){ return D.cmd.filter(function(c){ return c.e === 'cours' && c.moi; })[0]; }
+
+var RAISON = {
+  partie: 'Cette commande a changé d\'état ailleurs. La liste est à jour.', prise: 'Quelqu\'un d\'autre prépare déjà cette commande.', annulee: 'Cette commande a été refusée par le boss.',
+  attendoui: 'Le boss n\'a pas encore dit oui. Ne la remets pas au client.', pasprete: 'Elle n\'est pas encore préparée.', pasencours: 'Cette commande n\'est plus en cours chez toi.',
+  change: 'La commande vient de changer. Revérifie les boîtes.', incomplet: 'Il manque des boîtes à cocher.', raison: 'Dis pourquoi.', lignes: 'La liste est vide ou illisible.', client: 'Écris le nom du client.', photo: 'Envoie d\'abord la photo.'
+};
+async function appel(op, corps){
+  if(op !== 'liste'){ if(occupe) return null; occupe = true; $('voile').hidden = false; }
+  var r;
+  try { r = await COMPTES.terrain(op, corps || {}); } finally { if(op !== 'liste'){ occupe = false; $('voile').hidden = true; } }
+  if(r && (r.raison === 'droit' || r.raison === 'session')){ refuser(r.raison); return null; }
+  if(r && r.liste && r.liste.ok) D = r.liste;
+  return r;
+}
+function refuser(x){ $('app').hidden = true; $('bas').hidden = true; $('ch').hidden = true; $('rT').textContent = x === 'droit' ? 'Accès réservé' : 'Connecte-toi d\'abord'; $('rP').textContent = x === 'droit' ? 'Ce compte n\'a pas le droit d\'ouvrir cet écran.' : 'Cet écran est réservé à l\'équipe. Connecte-toi avec ton compte, puis reviens ici.'; $('refus').hidden = false; }
+// Une action sur une commande. En cas de coupure, rien n'est supposé : on relit la liste.
+async function agir(op, corps, bien){
+  var r = await appel(op, corps); if(!r) return false;
+  if(r.reseau){ var l = await appel('liste'); if(l && l.ok){ D = l; dire('La connexion a coupé. Voici l\'état relu : vérifie, puis recommence si besoin.', true); } else dire('Pas de connexion. Rien n\'est sûr : réessaie dans un instant.', true); dessiner(); return false; }
+  if(!r.ok){ dire(r.raison === 'encours' ? 'Tu as déjà « ' + r.client + ' » en cours. Finis-la ou mets-la en pause.' : RAISON[r.raison] || 'Pas enregistré. Réessaie.', true); dessiner(); return false; }
+  if(bien) dire(bien);
+  return r;
+}
+
+/* ---- À faire ---- */
+var ETAT = {faire: 'À préparer', cours: 'En préparation', pause: 'En pause', manque: 'Manque signalé', prete: 'Préparée'};
+function etatDe(c){ return c.st === 'non' ? 'Refusée par le boss : remets les boîtes en rayon' : c.e === 'prete' ? (c.st === 'oui' ? 'Préparée, le boss a dit oui' : 'Préparée, attends le oui du boss') : c.e === 'cours' && !c.moi ? 'Préparée par un autre' : ETAT[c.e] + (c.r ? ' : ' + c.r : ''); }
+function carteC(c){
+  var b = null;
+  if(c.st === 'non') b = h('button', {type: 'button', class: 'b no', on: function(){ agir('rangee', {id: c.id}, 'Noté.').then(dessiner); }}, 'C\'est rangé');
+  else if(c.e === 'cours' && c.moi) b = h('button', {type: 'button', class: 'b or', on: function(){ ouvrir(c.id); }}, 'Continuer');
+  else if(c.e === 'prete' && !c.change) b = c.st === 'oui' ? h('button', {type: 'button', class: 'b ok', on: function(){ agir('remise', {id: c.id}, 'Remise notée.').then(dessiner); }}, 'Remise au client') : null;
+  else if(!(c.e === 'cours')) b = h('button', {type: 'button', class: 'b or', on: function(){ prendre(c); }}, c.e === 'pause' || c.e === 'manque' ? 'Reprendre' : 'Préparer');
+  return h('div', {class: 'c' + (c.e === 'cours' && c.moi ? ' vif' : ''), 'data-id': c.id}, h('div', {class: 'row'}, h('div', {}, h('h2', {}, c.client), h('p', {class: 's'}, c.ref + (c.src === 'site' ? ' · venue du site' : ''))), h('span', {class: 'nb'}, U(c.n))),
+    h('span', {class: 'et ' + (c.st === 'non' ? 'non' : c.e)}, etatDe(c)), c.e === 'manque' ? h('p', {class: 's', style: 'margin-top:6px'}, c.m.map(function(x){ return x[1] + ' ×' + x[2]; }).join(', ')) : null, c.change && c.e !== 'cours' ? h('p', {class: 's', style: 'margin-top:6px;color:var(--or)'}, 'La liste a changé depuis : à revérifier.') : null, c.inconnu ? h('p', {class: 's', style: 'margin-top:6px;color:var(--or)'}, c.inconnu + ' goût' + (c.inconnu > 1 ? 's' : '') + ' non reconnu' + (c.inconnu > 1 ? 's' : '') + ' : demande au boss.') : null, b);
+}
+function vueFaire(){
+  var c0 = enCours(), L = D.cmd.filter(function(c){ return c !== c0; }), A = L.filter(function(c){ return c.st !== 'non' && (c.e !== 'prete' || c.change); }), P = L.filter(function(c){ return c.st === 'non' || (c.e === 'prete' && !c.change); });
+  $('vue').replaceChildren(h('div', {}, c0 ? [h('h3', {}, 'En cours'), carteC(c0)] : null, h('h3', {}, A.length ? 'Par ordre d\'arrivée' : 'Rien à préparer'), A.map(carteC), P.length ? [h('h3', {}, 'Préparées')].concat(P.map(carteC)) : null));
+  bas();
+}
+async function prendre(c){
+  var e = enCours(); if(e && e.id !== c.id) return dire('Tu as déjà « ' + e.client + ' » en cours. Finis-la ou mets-la en pause.', true);
+  var r = await agir('prendre', {id: c.id}); if(!r) return;
+  ouvrir(c.id); if(r.court && r.court.length) dire('Attention, pas assez en stock : ' + r.court.join(', ') + '. Signale le manque si tu ne trouves pas.', true);
+}
+
+/* ---- Préparation ---- */
+function coches(c){ var x = M.co[c.id]; if(!x || x.h !== c.h){ x = M.co[c.id] = {h: c.h, k: {}, m: {}, photo: false}; garder(); } return x; }
+function ouvrir(id){ V = 'prep'; prep = id; dessiner(); scrollTo(0, 0); }
+function compte(c){ var x = coches(c); return c.l.reduce(function(a, l, i){ return a + (x.k[i] ? l[2] : 0); }, 0); }
+function vuePrep(){
+  var c = cmd(prep); if(!c || c.e !== 'cours' || !c.moi){ V = 'faire'; return vueFaire(); }
+  var x = coches(c), n = compte(c), G = [], tout = n === c.n, nm = Object.keys(x.m).length;
+  if(x.photo && tout) return vuePhoto(c, x);
+  D.stock.forEach(function(g){ var A = []; c.l.forEach(function(l, i){ if(l[0] === g.g) A.push([l, i]); }); if(A.length) G.push([g.nom, A.sort(function(a, b){ return a[0][1].localeCompare(b[0][1]); })]); });
+  $('vue').replaceChildren(h('div', {}, h('div', {class: 'c vif'}, h('h1', {}, c.client), h('p', {class: 's'}, c.ref), h('p', {class: 'nb', id: 'cpt', style: 'margin:8px 0 0'}, n + ' / ' + U(c.n)), h('div', {class: 'jauge'}, h('i', {style: 'width:' + (c.n ? n / c.n * 100 : 0) + '%'}))),
+    G.map(function(g){ return h('div', {}, h('h3', {}, g[0] + ' · ' + U(g[1].reduce(function(a, y){ return a + y[0][2]; }, 0))), g[1].map(function(y){ var l = y[0], i = y[1], on = !!x.k[i], m = x.m[i];
+      return h('div', {class: 'co' + (m ? ' m' : '')}, h('button', {type: 'button', class: 'k', role: 'checkbox', 'aria-checked': on ? 'true' : 'false', on: function(){ if(x.m[i]) delete x.m[i]; if(x.k[i]) delete x.k[i]; else x.k[i] = 1; garder(); dessiner(); }}, h('i', {'aria-hidden': 'true'}, '✓'), h('span', {}, l[1]), h('b', {}, '×' + l[2])),
+        h('button', {type: 'button', class: 'mq', 'aria-label': 'Manque ' + l[1], 'aria-pressed': m ? 'true' : 'false', on: function(){ if(!m){ x.m[i] = l[2]; delete x.k[i]; } else if(m > 1) x.m[i] = m - 1; else delete x.m[i]; garder(); dessiner(); }}, m ? 'Manque ' + m : 'Manque')); })); })));
+  bas(nm ? h('button', {type: 'button', class: 'b ro', id: 'signal', on: function(){ agir('manque', {id: c.id, m: Object.keys(x.m).map(function(i){ return [c.l[i][0], c.l[i][1], x.m[i]]; })}).then(function(r){ if(!r) return; V = 'faire'; dessiner(); dire('Manque signalé : le boss le voit dans sa caisse. La commande est bloquée.', false, 6000); }); }}, 'Signaler le manque au boss')
+    : h('button', {type: 'button', class: 'b ok', id: 'fini', disabled: !tout, on: function(){ x.photo = true; garder(); dessiner(); scrollTo(0, 0); }}, tout ? 'Tout y est : passer à la photo' : 'Encore ' + U(c.n - n)),
+    h('button', {type: 'button', class: 'b no', id: 'pause', on: function(){ pause(c); }}, 'Mettre en pause'));
+}
+function pause(c){
+  $('vue').replaceChildren(h('div', {class: 'c'}, h('h2', {}, 'Pourquoi cette pause ?'), ['Client absent', 'Autre client', 'Stock à vérifier', 'Attente boss'].map(function(r){ return h('button', {type: 'button', class: 'b no', on: function(){ agir('pause', {id: c.id, r: r}, 'En pause. Tes cases cochées sont gardées.').then(function(x){ if(x) V = 'faire'; dessiner(); }); }}, r); }), h('button', {type: 'button', class: 'b or', on: function(){ dessiner(); }}, 'Continuer la préparation')));
+  bas(); scrollTo(0, 0);
+}
+function vuePhoto(c, x){
+  var t = 'Commande ' + c.ref + ' ' + c.client + ' : ' + U(c.n) + ', préparée, photo ci-jointe', ouvert = x.photo === 'ouvert';
+  $('vue').replaceChildren(h('div', {class: 'c vif photo'}, h('p', {class: 's'}, 'Mets les boîtes ensemble et prends la photo'), h('p', {class: 'gr'}, c.client), h('p', {class: 're'}, c.ref), h('p', {class: 'to'}, U(c.n)),
+    h('ol', {}, h('li', {}, 'Appuie sur « Envoyer la photo au boss ».'), h('li', {}, 'Dans WhatsApp, joins la photo et envoie.'), h('li', {}, 'Reviens ici et appuie sur « Photo envoyée ».')),
+    D.tel ? null : h('p', {class: 's', style: 'color:var(--or);margin-top:12px'}, 'Le numéro du boss n\'est pas disponible : envoie-lui la photo toi-même, avec « ' + t + ' ».'),
+    h('button', {type: 'button', class: 'b no', on: function(){ x.photo = false; garder(); dessiner(); }}, 'Revenir aux boîtes')));
+  bas(D.tel ? h('a', {class: 'b or', id: 'wa', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + D.tel + '?text=' + encodeURIComponent(t), on: function(){ x.photo = 'ouvert'; garder(); setTimeout(dessiner, 600); }}, 'Envoyer la photo au boss') : null,
+    h('button', {type: 'button', class: 'b ok', id: 'envoyee', disabled: !ouvert && !!D.tel, on: function(){ agir('prete', {id: c.id, h: c.h, n: compte(c), photo: true}).then(function(r){ if(!r) return; delete M.co[c.id]; garder(); V = 'faire'; dessiner(); scrollTo(0, 0); dire('« ' + c.client + ' » est préparée. Attends le oui du boss.', false, 6000); }); }}, 'Photo envoyée'));
+}
+
+/* ---- Nouvelle liste ---- */
+function base(){ var c = M.vers && cmd(M.vers), A = []; if(c) c.l.forEach(function(l){ A.push({g: l[0], s: l[1], q: l[2]}); }); M.lignes.forEach(function(l){ if(l.s && l.signe > 0) A.push({g: l.g, s: l.s, q: l.q}); }); return A; }
+function lire(){
+  $('msg').hidden = true; var t = M.texte.trim(); if(!t) return dire('Colle ou écris la liste d\'abord.', true);
+  var r = LECTURE.lire(t, D.stock, base()), n0 = M.ann.length ? Math.max.apply(null, M.ann.map(function(a){ return a.lot; })) + 1 : 1; n0 = Math.max(n0, M.lignes.reduce(function(a, l){ return Math.max(a, l.lot + 1); }, 1));
+  if(!r.lignes.length && !r.annonces.length && r.total == null) return dire('Je ne trouve aucun goût dans ce texte.', true);
+  r.lignes.forEach(function(l){ l.lot = n0; M.lignes.push(l); }); r.annonces.forEach(function(a){ a.lot = n0; M.ann.push(a); }); if(r.total != null) M.ann.push({lot: n0, tout: true, n: r.total, dit: ''});
+  M.textes = (M.textes ? M.textes + '\n---\n' : '') + t; M.texte = ''; if(!M.cle) M.cle = cleNeuve(); garder(); dessiner();
+  var nx = $('vue').querySelector('.li.rouge,.li.orange'); if(nx) nx.scrollIntoView({block: 'center'}); else dire(r.lignes.length ? 'Tout est reconnu. Relis, puis mets de côté.' : 'Total noté. Il manque les goûts.', !r.lignes.length);
+}
+// État d'une ligne : le stock est compté sur toute la liste, pas ligne par ligne.
+function etatL(l){
+  // Liste figée : elle est peut-être déjà enregistrée, le disponible affiché en tient alors déjà compte. Le service tranche.
+  if(M.fige) return {e: 'vert', t: ''};
+  if(!l.s) return {e: l.etat === 'orange' ? 'orange' : 'rouge', t: l.etat === 'orange' ? (l.pourquoi || 'Lequel ?') : l.pourquoi || 'Goût inconnu'};
+  if(l.bloque) return {e: 'rouge', t: l.pourquoi};
+  var net = 0; M.lignes.forEach(function(y){ if(y.g === l.g && y.s === l.s) net += y.signe * y.q; });
+  var d = dispo(l.g, l.s); if(net > d) return {e: 'rouge', t: d ? 'Il en reste ' + d + ' seulement' : 'Plus de stock'};
+  if(net < 0){ var c = M.vers && cmd(M.vers), a = c ? c.l.reduce(function(s, y){ return s + (y[0] === l.g && y[1] === l.s ? y[2] : 0); }, 0) : 0; if(a + net < 0) return {e: 'rouge', t: 'Pas assez dans la commande pour en enlever autant'}; }
+  return {e: 'vert', t: ''};
+}
+function somme(L){ return L.reduce(function(a, l){ return a + l.signe * l.q; }, 0); }
+function annonce(a){ var L = M.lignes.filter(function(l){ return a.tout ? l.lot === a.lot || M.lignes.every(function(y){ return y.lot !== a.lot; }) : a.bloc >= 0 ? l.lot === a.lot && l.bloc === a.bloc : a.gammes.indexOf(l.g) >= 0; }); return somme(L); }
+function choisir(l, c){ l.g = c.g; l.s = c.s; l.etat = 'vert'; l.bloque = false; l.choisi = true; garder(); dessiner(); }
+function autre(l){
+  var s = h('select', {id: 'au', onchange: function(){ var v = s.value.split('|'); if(v.length > 1) choisir(l, {g: v[0], s: v.slice(1).join('|')}); }}, h('option', {value: ''}, 'Choisis le goût'), D.stock.map(function(g){ var I = g.i.filter(function(i){ return i[1] > 0; }); return I.length ? h('optgroup', {label: g.nom}, I.map(function(i){ return h('option', {value: g.g + '|' + i[0]}, i[0] + ' (' + i[1] + ')'); })) : null; }));
+  return s;
+}
+function ligneL(l, i){
+  var e = etatL(l), d = l.s ? dispo(l.g, l.s) : 0;
+  return h('div', {class: 'li ' + e.e, 'data-i': i}, h('div', {class: 'h'}, h('b', {}, (l.signe < 0 ? 'Enlever ' : '') + (l.s || '« ' + l.brut + ' »')), h('div', {class: 'q'}, h('button', {type: 'button', 'aria-label': 'Une de moins', disabled: M.fige, on: function(){ if(l.q > 1){ l.q--; garder(); dessiner(); } }}, '−'), h('span', {}, String(l.q)), h('button', {type: 'button', 'aria-label': 'Une de plus', disabled: M.fige, on: function(){ l.q++; garder(); dessiner(); }}, '+')), h('button', {type: 'button', class: 'x', 'aria-label': 'Supprimer la ligne', disabled: M.fige, on: function(){ M.lignes.splice(i, 1); garder(); dessiner(); }}, '✕')),
+    l.s ? h('p', {class: 'br'}, (l.brut && l.brut !== l.s ? 'Écrit : « ' + l.brut + ' » · ' : '') + d + ' dispo') : null, e.t ? h('p', {class: 'er'}, e.t) : null,
+    !l.s || l.ouvert || e.e === 'rouge' && !/^Il en|^Plus|^Pas/.test(e.t) ? h('div', {class: 'ch'}, (l.choix || []).map(function(c){ return h('button', {type: 'button', disabled: !dispo(c.g, c.s), on: function(){ choisir(l, c); }}, c.s, h('small', {}, nomG(c.g) + ' · ' + dispo(c.g, c.s) + ' dispo')); }), l.ouvert ? autre(l) : h('button', {type: 'button', class: 'au', on: function(){ l.ouvert = true; dessiner(); }}, 'Un autre goût…')) : null,
+    l.s && e.e === 'rouge' && !l.ouvert ? h('div', {class: 'ch'}, h('button', {type: 'button', class: 'au', on: function(){ l.ouvert = true; dessiner(); }}, 'Mettre un autre goût…')) : null);
+}
+function vueListe(){
+  var T = D.cmd.filter(function(c){ return c.src === 'terrain' && c.st === 'attente' && c.e !== 'prete'; }); if(M.vers && !T.some(function(c){ return c.id === M.vers; })) M.vers = '';
+  var G = {}, ord = [], n = somme(M.lignes), faux = M.lignes.filter(function(l){ return etatL(l).e !== 'vert'; }).length, ec = M.ann.filter(function(a){ return annonce(a) !== a.n; }).length;
+  M.lignes.forEach(function(l, i){ var k = l.s ? l.g : ''; if(!G[k]){ G[k] = []; ord.push(k); } G[k].push([l, i]); }); ord.sort(function(a, b){ return a === '' ? -1 : b === '' ? 1 : 0; });
+  var ta = h('textarea', {id: 'tx', placeholder: 'Colle ici le message du client', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', disabled: M.fige, oninput: function(){ M.texte = ta.value; garder(); }}); ta.value = M.texte;
+  var nom = h('input', {type: 'text', id: 'cl', maxlength: 60, autocomplete: 'off', placeholder: 'Nom du client', disabled: M.fige, oninput: function(){ M.client = nom.value; garder(); bouton(); }}); nom.value = M.client;
+  $('vue').replaceChildren(h('div', {}, T.length ? [h('label', {class: 't', for: 've'}, 'Pour'), (function(){ var s = h('select', {id: 've', disabled: M.fige, onchange: function(){ M.vers = s.value; garder(); dessiner(); }}, h('option', {value: ''}, 'Nouvelle commande'), T.map(function(c){ return h('option', {value: c.id}, 'Ajouter à ' + c.client + ' · ' + U(c.n)); })); s.value = M.vers; return s; })()] : null,
+    M.vers ? null : [h('label', {class: 't', for: 'cl'}, 'Client'), nom],
+    h('label', {class: 't', for: 'tx'}, M.lignes.length ? 'Encore un message ?' : 'Son message'), ta,
+    h('div', {style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px'}, h('button', {type: 'button', class: 'b no', id: 'coller', disabled: M.fige, on: coller}, 'Coller'), h('button', {type: 'button', class: 'b or', id: 'lire', disabled: M.fige, on: lire}, 'Lire')),
+    M.ann.length ? h('div', {style: 'margin-top:16px'}, M.ann.map(function(a, i){ var v = annonce(a), ko = v !== a.n; return h('div', {class: 'an' + (ko ? ' ko' : '')}, h('span', {}, 'Annoncé' + (a.dit ? ' en ' + a.dit : '') + ' : ' + a.n + '. Dans la liste : ' + v + '.'), ko && !M.fige ? h('button', {type: 'button', on: function(){ M.ann.splice(i, 1); garder(); dessiner(); }}, 'Ignorer') : null); })) : null,
+    ord.map(function(k){ return h('div', {}, h('h3', {}, k ? nomG(k) + ' · ' + U(somme(G[k].map(function(x){ return x[0]; }))) : 'À régler'), G[k].map(function(x){ return ligneL(x[0], x[1]); })); }),
+    M.lignes.length || M.ann.length ? h('button', {type: 'button', class: 'b no', style: 'margin-top:20px', disabled: M.fige, on: function(e){ var b = e.currentTarget; if(b.dataset.s !== '1'){ b.dataset.s = '1'; b.textContent = 'Appuie encore pour tout effacer'; setTimeout(function(){ b.dataset.s = ''; b.textContent = 'Effacer la liste'; }, 4000); return; } vider(); dessiner(); }}, 'Effacer la liste') : null));
+  function bouton(){
+    var nm = M.vers ? true : !!M.client.trim(), ok = M.lignes.length && !faux && !ec && nm && (M.vers ? n !== 0 || M.lignes.length : n > 0);
+    bas(h('button', {type: 'button', class: 'b ok', id: 'cote', disabled: !ok && !M.fige, on: cote}, M.fige ? 'Réessayer l\'envoi' : !M.lignes.length ? 'Aucune boîte pour le moment' : faux ? 'Encore ' + faux + ' ligne' + (faux > 1 ? 's' : '') + ' à régler' : ec ? 'Le total annoncé ne colle pas' : !nm ? 'Écris le nom du client' : M.vers ? 'Enregistrer (' + (n > 0 ? '+' : '') + n + ')' : 'Mettre de côté (' + U(n) + ')'));
+  }
+  bouton();
+}
+function vider(){ M.lignes = []; M.ann = []; M.client = ''; M.vers = ''; M.texte = ''; M.textes = ''; M.cle = ''; M.fige = false; garder(); }
+async function coller(){
+  try { var t = await navigator.clipboard.readText(); if(t && t.trim()){ M.texte = (M.texte ? M.texte + '\n' : '') + t; garder(); return lire(); } dire('Rien à coller : copie d\'abord le message du client.', true); }
+  catch(e) { $('tx').focus(); dire('Appuie longtemps dans la case, puis « Coller ».', true); }
+}
+async function cote(){
+  if(occupe) return; if(!M.cle) M.cle = cleNeuve();
+  var L = M.lignes.map(function(l){ return {g: l.g, s: l.s, q: l.signe * l.q}; });
+  var r = await appel('cote', {cle: M.cle, client: M.client.trim(), vers: M.vers, lignes: L, texte: M.textes.slice(0, 4000)}); if(!r) return;
+  // Réponse perdue : la liste est figée, et le même envoi repart avec la même clé. Il ne comptera jamais deux fois.
+  if(r.reseau){ M.fige = true; garder(); dessiner(); return dire('Pas de réponse. Réessaie : rien ne sera compté deux fois.', true); }
+  M.fige = false;
+  if(!r.ok){ garder(); dessiner(); return dire(r.raison === 'stock' ? 'Pas assez : ' + r.m.map(function(m){ return m.s + ' (reste ' + m.reste + ')'; }).join(', ') : RAISON[r.raison] || 'Pas enregistré. Réessaie.', true); }
+  vider(); V = 'faire'; dessiner(); scrollTo(0, 0); dire((r.deja ? 'Déjà enregistrée' : 'Mise de côté') + ' : ' + r.ref + '.', false, 5000);
+}
+
+function bas(){ var k = [].slice.call(arguments).filter(Boolean); $('bas').hidden = !k.length; $('basI').replaceChildren.apply($('basI'), k); }
+function dessiner(){
+  if(!D) return; $('ch').hidden = true; $('refus').hidden = true; $('app').hidden = false;
+  var n = D.cmd.filter(function(c){ return c.st !== 'non' && c.e !== 'prete'; }).length; $('oF').textContent = 'À faire' + (n ? ' (' + n + ')' : ''); $('oF').setAttribute('aria-current', V === 'liste' ? 'false' : 'page'); $('oN').setAttribute('aria-current', V === 'liste' ? 'page' : 'false');
+  if(V === 'liste') vueListe(); else if(V === 'prep') vuePrep(); else vueFaire();
+}
+$('oF').addEventListener('click', function(){ V = 'faire'; dessiner(); scrollTo(0, 0); });
+$('oN').addEventListener('click', function(){ V = 'liste'; dessiner(); scrollTo(0, 0); });
+async function relire(){
+  if(occupe || document.hidden) return; var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  var r = await appel('liste'); if(!r || !r.ok || occupe) return; var j = JSON.stringify(r); if(j === aff) return; aff = j; D = r; dessiner();
+}
+document.addEventListener('visibilitychange', relire); setInterval(relire, 45000);
+// Les anciens Safari n'ont pas replaceChildren.
+if(!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function(){ while(this.firstChild) this.removeChild(this.firstChild); for(var i = 0; i < arguments.length; i++) this.appendChild(arguments[i]); };
+(async function(){
+  if(typeof COMPTES === 'undefined' || !COMPTES.jeton()) return refuser('session');
+  var r = await appel('liste');
+  if(!r) return; if(!r.ok){ $('ch').textContent = 'Le service ne répond pas. Vérifie ta connexion, puis rouvre la page.'; return; }
+  D = r; var e = enCours(); if(e){ V = 'prep'; prep = e.id; } dessiner();
+})();
+})();
+</script>
+</body>
+</html>

@@ -94,6 +94,7 @@ const COMPTES = (() => {
   // Comptes d'équipe : le droit est décidé par le service à chaque demande, jamais par l'appareil. Ce repère sert seulement à afficher le bon écran.
   const equipe = () => { try { return localStorage.getItem('affs-e') || ''; } catch(e) { return ''; } };
   async function passage(no){ const o = lire(); return o ? appel({cpt: 'passage', jeton: o.jeton, carte: no}) : {ok: false, raison: 'droit'}; }
+  async function terrain(op, corps){ const o = lire(); return o ? appel({cpt: 'terrain', op, jeton: o.jeton, ...corps}) : {ok: false, raison: 'session'}; }
   async function espace(){ const o = lire(); return o ? appel({cpt: 'revendeur', jeton: o.jeton}) : {ok: false}; }
   async function via(r, code){ const o = lire(); return appel({cpt: 'via', r, code: code || '', jeton: o ? o.jeton : ''}); }
   // Code d'accès propre à un partenaire : le service rend le code du stock et le code du lien, gardé sur l'appareil. Seul un code de cette forme part au service.
@@ -114,5 +115,5 @@ const COMPTES = (() => {
     catch(e) { return {ok: false, code: true}; }
     finally { clearTimeout(m); }
   }
-  return {SERVICE, MIN, BON, equipe, passage, espace, via, codeLien, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
+  return {SERVICE, MIN, BON, equipe, passage, terrain, espace, via, codeLien, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
 })();
