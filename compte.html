@@ -15,9 +15,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-v2.png">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
-<script src="comptes.js?v=20261231-2315"></script>
-<script src="qr.js?v=20261231-2315"></script>
-<script src="app.js?v=20261231-2315" async></script>
+<script src="comptes.js?v=20270101-0915"></script>
+<script src="qr.js?v=20270101-0915"></script>
+<script src="app.js?v=20270101-0915" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -184,7 +184,7 @@ footer{margin-top:34px;color:#8f8674;font-size:12px;text-align:center}
       <div class="pan"><p class="vide" style="margin-bottom:12px">Scannez la carte d'un client pour ajouter son passage. Vous pouvez aussi la scanner avec l'appareil photo du téléphone.</p><a class="btn or" href="scan.html">Scanner une carte</a></div>
     </section>
     <section class="bl" id="eq2" hidden><h3>Mon lien</h3>
-      <div class="pan"><p class="vide" style="margin-bottom:8px">Envoyez ce lien à vos clients. Leurs commandes arrivent sur votre WhatsApp et sont enregistrées.</p><p id="rvLien" style="overflow-wrap:anywhere;font-size:15px;font-weight:700;color:var(--gold-l);margin:0"></p><div class="acts" style="margin:10px 0 0"><button class="btn or" type="button" id="rvPart">Partager</button><button class="btn no" type="button" id="rvCop">Copier le lien</button></div><p class="msg info" id="rvMsg" role="status" hidden></p><div class="clubQ" id="rvQ" aria-label="QR de votre lien"></div>
+      <div class="pan"><p class="vide" style="margin-bottom:8px">Envoyez ce lien à vos clients. Leurs commandes arrivent sur votre WhatsApp et sont enregistrées.</p><p id="rvLien" style="overflow-wrap:anywhere;font-size:15px;font-weight:700;color:var(--gold-l);margin:0"></p><p class="vide" id="rvCliB" style="margin:8px 0 0" hidden>Code à donner à vos clients : <b id="rvCli" style="color:var(--gold-l);font-size:18px;letter-spacing:.06em"></b></p><div class="acts" style="margin:10px 0 0"><button class="btn or" type="button" id="rvPart">Partager</button><button class="btn no" type="button" id="rvCop">Copier le lien</button></div><p class="msg info" id="rvMsg" role="status" hidden></p><div class="clubQ" id="rvQ" aria-label="QR de votre lien"></div>
       <h3 style="margin:18px 0 8px">Commandes de mes clients <small id="rvN"></small></h3><div id="rvCmds"><p class="vide">Chargement…</p></div></div>
     </section>
 
@@ -257,7 +257,7 @@ async function equipe(){
   $('eq1').hidden = e !== 'e1'; $('eq2').hidden = e !== 'e2';
   if(e !== 'e2') return;
   const r = await COMPTES.espace(); if(!r || !r.ok){ if(r && !r.reseau) $('eq2').hidden = true; return; }
-  RV = 'https://lesaffs.github.io/?r=' + r.code; $('rvLien').textContent = RV;
+  RV = 'https://lesaffs.github.io/?r=' + r.code; $('rvLien').textContent = RV; $('rvCli').textContent = r.cli || ''; $('rvCliB').hidden = !r.cli;
   try { $('rvQ').innerHTML = window.AFFSQR ? AFFSQR.svg(RV) : ''; } catch(x) { $('rvQ').innerHTML = ''; } $('rvQ').hidden = !$('rvQ').innerHTML;
   $('rvPart').textContent = typeof navigator.share === 'function' ? 'Partager' : 'Copier le lien'; $('rvCop').hidden = typeof navigator.share !== 'function';
   const L = r.commandes || []; $('rvN').textContent = L.length ? '(' + L.length + ')' : '';
@@ -294,12 +294,13 @@ $('versCreer').addEventListener('click', () => { dire('kMsg', ''); $('kCodeB').h
 $('versEntrer').addEventListener('click', e => { e.preventDefault(); vue('vEntrer'); });
 $('vCreer').addEventListener('submit', async e => {
   e.preventDefault(); dire('kMsg', '');
-  const v = i => $(i).value.trim(), id = COMPTES.propre($('kId').value), mdp = $('kMdp').value, code = codeGarde() || v('kCode');
+  const v = i => $(i).value.trim(), id = COMPTES.propre($('kId').value), mdp = $('kMdp').value; let code = codeGarde() || v('kCode');
   if(!code) return dire('kMsg', 'Saisissez le code d\'accès remis par votre interlocuteur LES AFFS.');
   if(!COMPTES.BON.test(id)) return dire('kMsg', 'Pseudo : 3 à 16 lettres ou chiffres, sans espace.');
   if(!v('kNom') || !v('kPays') || !v('kCanal') || !v('kContact')) return dire('kMsg', 'Remplissez toutes les cases.');
   if(mdp.trim().length < 4) return dire('kMsg', 'Mot de passe : 4 caractères au minimum.');
   occupe($('kGo'), 'Création…');
+  const q = codeGarde() ? null : await COMPTES.codeLien(code); if(q && q.ok) code = q.code;
   const r = await COMPTES.creer({id, nom: v('kNom'), pays: v('kPays'), canal: v('kCanal'), contact: v('kContact'), code, mdp});
   occupe($('kGo'));
   if(r.reseau) return dire('kMsg', RESEAU);
@@ -347,7 +348,8 @@ $('vEntrer').addEventListener('submit', async e => {
   const id = COMPTES.propre($('id').value), mdp = $('mdp').value;
   // Code d'accès partagé (sans compte) tapé ici, dans l'une ou l'autre case : on ouvre le stock, comme sur la page d'accueil.
   occupe($('entrerGo'), 'Vérification…');
-  const parCode = await codeStock($('id').value) || (mdp ? await codeStock(mdp) : false);
+  let q = null;
+  const parCode = await codeStock($('id').value) || ((q = await COMPTES.codeLien($('id').value)).ok && await codeStock(q.code)) || (mdp ? await codeStock(mdp) : false);
   occupe($('entrerGo'));
   if(parCode){ location.href = 'index.html'; return; }
   if(id.length >= 3 && !mdp) return dire('entrerMsg', 'Ce code d\'accès n\'est pas reconnu. Si vous avez un compte, saisissez aussi votre mot de passe.');

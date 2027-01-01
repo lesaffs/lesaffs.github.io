@@ -96,6 +96,15 @@ const COMPTES = (() => {
   async function passage(no){ const o = lire(); return o ? appel({cpt: 'passage', jeton: o.jeton, carte: no}) : {ok: false, raison: 'droit'}; }
   async function espace(){ const o = lire(); return o ? appel({cpt: 'revendeur', jeton: o.jeton}) : {ok: false}; }
   async function via(r, code){ const o = lire(); return appel({cpt: 'via', r, code: code || '', jeton: o ? o.jeton : ''}); }
+  // Code d'accès propre à un partenaire : le service rend le code du stock et le code du lien, gardé sur l'appareil. Seul un code de cette forme part au service.
+  async function codeLien(v){
+    const c = String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if(!/^\d{4}[A-Z]$/.test(c)) return {ok: false};
+    const r = await appel({cpt: 'codeRev', code: c});
+    if(!r.ok || !r.code || !/^R[A-Z0-9]{4}$/.test(r.r || '')) return r.reseau ? r : {ok: false};
+    try { localStorage.setItem('affs-via', r.r); } catch(e) {}
+    return r;
+  }
   async function commandes(){ const o = lire(); return o ? appel({cpt: 'commandes', jeton: o.jeton}) : {ok: false}; }
   async function sortir(){ const o = lire(); oublier(); if(o) await appel({cpt: 'sortir', jeton: o.jeton}); }
   // Les comptes sont-ils en service ? Toute réponse qui n'est pas un « oui » clair (service pas encore à jour, comptes coupés, réseau) : non.
@@ -105,5 +114,5 @@ const COMPTES = (() => {
     catch(e) { return {ok: false, code: true}; }
     finally { clearTimeout(m); }
   }
-  return {SERVICE, MIN, BON, equipe, passage, espace, via, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
+  return {SERVICE, MIN, BON, equipe, passage, espace, via, codeLien, creer, carte, lire, jeton, propre, entrer, garderMdp, changer, session, commandes, sortir, oublier, etat};
 })();
