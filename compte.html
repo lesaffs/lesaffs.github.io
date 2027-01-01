@@ -15,9 +15,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-v2.png">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
-<script src="comptes.js?v=20270101-0915"></script>
-<script src="qr.js?v=20270101-0915"></script>
-<script src="app.js?v=20270101-0915" async></script>
+<script src="comptes.js?v=20270101-1000"></script>
+<script src="qr.js?v=20270101-1000"></script>
+<script src="app.js?v=20270101-1000" async></script>
 <style>
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(polices/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(polices/poppins-500.woff2) format("woff2")}
@@ -230,7 +230,7 @@ const VUES = ['vCharge', 'vAttente', 'vEntrer', 'vCreer', 'vNeuf', 'vCompte'];
 const vue = v => { for(const x of VUES) $(x).hidden = x !== v; $('sortirH').hidden = v !== 'vCompte'; $('titre').textContent = v === 'vCompte' ? 'Mon compte' : 'Connexion'; document.title = 'LES AFFS – ' + $('titre').textContent; scrollTo(0, 0); };
 const dire = (id, t, info) => { const m = $(id); m.textContent = t || ''; m.classList.toggle('info', !!info); m.hidden = false; };
 const RESEAU = 'Le service ne répond pas. Vérifiez votre connexion et réessayez.';
-const REFUS = 'Identifiant ou mot de passe incorrect. Recopiez-les tels que vous les avez reçus (majuscules ou minuscules, peu importe). Après 5 essais, l\'accès est bloqué 15 minutes.';
+const REFUS = 'Identifiant ou mot de passe incorrect. Recopiez-les tels que vous les avez reçus (majuscules ou minuscules, peu importe). Après 5 essais, l\'accès est bloqué 15 minutes. Pas encore de compte ? Appuyez sur « Créer mon compte », plus bas.';
 let provisoire = {id: '', mdp: ''};   // gardé en mémoire le temps de choisir le nouveau mot de passe, jamais sur l'appareil
 
 document.addEventListener('click', e => {
@@ -294,18 +294,19 @@ $('versCreer').addEventListener('click', () => { dire('kMsg', ''); $('kCodeB').h
 $('versEntrer').addEventListener('click', e => { e.preventDefault(); vue('vEntrer'); });
 $('vCreer').addEventListener('submit', async e => {
   e.preventDefault(); dire('kMsg', '');
-  const v = i => $(i).value.trim(), id = COMPTES.propre($('kId').value), mdp = $('kMdp').value; let code = codeGarde() || v('kCode');
+  const v = i => $(i).value.trim(), id = COMPTES.propre($('kId').value), mdp = $('kMdp').value; let code = (!$('kCodeB').hidden && v('kCode')) || codeGarde() || v('kCode');
   if(!code) return dire('kMsg', 'Saisissez le code d\'accès remis par votre interlocuteur LES AFFS.');
   if(!COMPTES.BON.test(id)) return dire('kMsg', 'Pseudo : 3 à 16 lettres ou chiffres, sans espace.');
   if(!v('kNom') || !v('kPays') || !v('kCanal') || !v('kContact')) return dire('kMsg', 'Remplissez toutes les cases.');
   if(mdp.trim().length < 4) return dire('kMsg', 'Mot de passe : 4 caractères au minimum.');
   occupe($('kGo'), 'Création…');
-  const q = codeGarde() ? null : await COMPTES.codeLien(code); if(q && q.ok) code = q.code;
+  const q = await COMPTES.codeLien(code); if(q && q.ok) code = q.code;
   const r = await COMPTES.creer({id, nom: v('kNom'), pays: v('kPays'), canal: v('kCanal'), contact: v('kContact'), code, mdp});
   occupe($('kGo'));
   if(r.reseau) return dire('kMsg', RESEAU);
   if(r.ok && r.jeton){ $('kMdp').value = ''; return montrer(r, 'Compte créé. Vous restez connecté sur cet appareil.'); }
   if(r.raison === 'pris') return dire('kMsg', 'Ce pseudo existe déjà. Choisissez-en un autre, ou demandez votre accès à votre interlocuteur LES AFFS.');
+  if(r.raison === 'equipe'){ $('kCodeB').hidden = false; $('kCode').value = ''; $('kCode').focus(); return dire('kMsg', 'Ce pseudo est réservé. Choisissez-en un autre. S\'il est à vous, tapez votre code d\'inscription personnel dans la case « Code d\'accès ».'); }
   if(r.raison === 'code'){ $('kCodeB').hidden = false; try { localStorage.removeItem('affs-code'); } catch(x) {} return dire('kMsg', 'Code d\'accès incorrect ou expiré. Demandez-le à votre interlocuteur LES AFFS.'); }
   if(r.raison === 'plein') return dire('kMsg', 'Trop de créations en ce moment. Réessayez dans une heure.');
   dire('kMsg', 'Le compte n\'a pas pu être créé. Vérifiez les cases et réessayez.');
